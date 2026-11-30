@@ -1998,5 +1998,69 @@
       34
     ],
     "id": 66
+  },
+  {
+    "status": "live",
+    "text": "Listening is suspending disbelief.",
+    "originalLanguage": null,
+    "categories": [
+      "growth"
+    ],
+    "author": {
+      "kind": "person",
+      "name": "Rick Rubin",
+      "nativeName": null,
+      "country": "US",
+      "origin": null
+    },
+    "source": {
+      "title": "The Creative Act: A Way of Being",
+      "year": 2023,
+      "kind": "book",
+      "link": "https://www.amazon.com/dp/0593652886",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/a3/c3/73/a3c37376-b40b-d71f-9f18-78c2f9d08831/9780593653425.d.jpg/600x600bb.jpg"
+    },
+    "context": "Rick Rubin is the record producer who co-founded Def Jam and has worked with everyone from Johnny Cash to Adele. The Creative Act is a book of short essays on making things, and this line comes from his chapter on listening. The sentences before this line: “To listen impatiently is to hear nothing at all.”",
+    "annotations": [],
+    "reflection": "Many of us are trying to get our opinions out of our heads and hoping others listen, but many of us aren’t listening, or are busy building a counterargument in our heads. I resonated with this line because it taught me about “true listening”: simply being present and openly receiving, without any immediate judgment. As he goes on to write, “Listening without prejudice is how we grow and learn as people.”",
+    "keptBy": "DW",
+    "approvedAt": "2026-11-30T02:39:23.979Z",
+    "submittedAt": "2026-11-30T02:24:38.743Z",
+    "font": "poet",
+    "id": 67
+  },
+  {
+    "status": "live",
+    "text": "Discipline is not a lack of freedom, it is a harmonious relationship with time.",
+    "originalLanguage": null,
+    "categories": [
+      "perspective",
+      "drive"
+    ],
+    "author": {
+      "kind": "person",
+      "name": "Rick Rubin",
+      "nativeName": null,
+      "country": "US",
+      "origin": null
+    },
+    "source": {
+      "title": "The Creative Act: A Way of Being",
+      "year": 2023,
+      "kind": "book",
+      "link": "https://www.amazon.com/dp/0593652886",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/a3/c3/73/a3c37376-b40b-d71f-9f18-78c2f9d08831/9780593653425.d.jpg/600x600bb.jpg"
+    },
+    "context": "The line right before it in the book sets it up: “Discipline and freedom seem like opposites. In reality they are partners.”",
+    "annotations": [],
+    "reflection": "As a highly disciplined person, I agree with this line 100%. In fact, being disciplined allows me to live my life to the fullest, because I can pack in as many things as I want to do with the time I have, and it feels like time is working in my favor.",
+    "keptBy": "DW",
+    "approvedAt": "2026-11-30T02:39:23.979Z",
+    "submittedAt": "2026-11-30T02:31:57.062Z",
+    "font": "king",
+    "related": [
+      67
+    ],
+    "id": 68
   }
 ]
