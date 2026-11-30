@@ -794,8 +794,20 @@
       for (let k = 1; k <= words.length; k++) {
         if (k < words.length && !before[k].includes('\n')) continue;
         const part = words.slice(from, k);
-        const cut = ragBreaks(part.map((w) => w.width), part.map((w, i) => i > 0 && (before[from + i] === ' ' || !!w.glued || (from + i === words.length - 1 && before[from + i] === NBSP && (w.width >= RAG_LAST_WORD * box || part[i - 1].width + space + w.width > box)))), gap.slice(from, k), box,
-          part.map((w) => stackKey(w.text)), part.map((w, i) => (i > 0 && w.glued ? w.cost : i > 0 && !CLAUSE_END.test(part[i - 1].text) ? RAG_PHRASE_SPACED : 0)), part.map((w) => (SENTENCE_END.test(w.text) ? 1 : 0)));
+        const open = part.map((w, i) => i > 0 && (before[from + i] === ' ' || !!w.glued || (from + i === words.length - 1 && before[from + i] === NBSP && (w.width >= RAG_LAST_WORD * box || part[i - 1].width + space + w.width > box))));
+        const keys = part.map((w) => stackKey(w.text)), mid = part.map((w, i) => (i > 0 && w.glued ? w.cost : i > 0 && !CLAUSE_END.test(part[i - 1].text) ? RAG_PHRASE_SPACED : 0)), sentence = part.map((w) => (SENTENCE_END.test(w.text) ? 1 : 0));
+        let cut = ragBreaks(part.map((w) => w.width), open, gap.slice(from, k), box, keys, mid, sentence);
+        // A tie that costs a line gives way (Bill, 2026-11-30, No. 68 on a phone: "Discipline is not / a lack of
+        // freedom, / it is a harmonious / relationship with time.", a stair with the room for three): "a", "an",
+        // "of", "from" may end a line when the tied rag has a shape (ragShaped) and breaking it takes the quote a line fewer — at a cost, so as few ties as can be
+        // ("Discipline is not a lack of / freedom, it is a harmonious / relationship with time."). Not the last
+        // two words (noOrphans).
+        const tied = part.map((w, i) => i > 0 && !open[i] && from + i < words.length - 1 && before[from + i] === NBSP && TIE_KEYS.has(keys[i - 1]));
+        if (tied.some(Boolean)) {
+          const loose = ragBreaks(part.map((w) => w.width), open.map((o, i) => o || tied[i]), gap.slice(from, k), box, keys, mid, sentence, tied);
+          const widths = (c) => { const e = [0, ...c, part.length]; return e.slice(0, -1).map((a, m) => part.slice(a, e[m + 1]).reduce((t, w, i) => t + w.width + (i ? gap[from + a + i] : 0), 0)); };
+          if (loose && (!cut || (loose.length < cut.length && ragShaped(widths(cut), box)))) cut = loose; // (Bill: "ideally 'of' is tied", but where the rag is at its worst it may break)
+        }
         if (!cut) return plain();
         cut.forEach((c) => breaks.push(from + c));
         const ends = [0, ...cut, part.length], lineW = ends.slice(0, -1).map((a, n) => part.slice(a, ends[n + 1]).reduce((t, w, i) => t + w.width + (i ? gap[from + a + i] : 0), 0));
@@ -827,6 +839,8 @@
   // RAG_SOFT of the box short — which decides between ways that are about as even, and gives way
   // to evenness otherwise. ("a", "an", "of", "from" are tied to the next word and never end a line.)
   const SOFT_END = new Set(['the', 'is']), RAG_SOFT = 0.15;
+  // A tie given way to save a line (below, evenLines) costs as a line RAG_TIE of the box short: as few as can be.
+  const TIE_KEYS = new Set(['a', 'an', 'of', 'from']), RAG_TIE = 0.5;
   // No shapes (Bill, 2026-10-06): three lines in a row that each grow, or each shrink, make the
   // rag a wedge or a diamond (a phone: 57% 60% 66% 82% 74% 64%). Each such run of three costs as
   // much as a line left RAG_SHAPE of the box short, so the lines go in and out instead. A step
@@ -917,7 +931,7 @@
   }
   const RAG_OLD = LOCAL && /[?&]ragold\b/.test(location.search); // (localhost: ?ragold keeps the line-by-line answer, to compare: md/checks/rag-exact)
   const stackKey = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  function ragBreaks(width, open, gap, box, keys = [], mid = [], sentence = []) {
+  function ragBreaks(width, open, gap, box, keys = [], mid = [], sentence = [], tied = []) {
     const desk = !mqMobile.matches; // (desktop and tablet: the tuned rag; a phone: as it was)
     const n = width.length, W = [0], G = [0];
     for (let k = 0; k < n; k++) { W.push(W[k] + width[k]); G.push(G[k] + gap[k]); } // (gap[k]: the space before word k, on one line with it)
@@ -930,6 +944,7 @@
       const soft = !last && SOFT_END.has(keys[j - 1]) ? ((desk && keys[j - 1] === 'is' && mid[j] && w >= RAG_IS_MIN * box ? RAG_IS : RAG_SOFT) * box) ** 2 : 0; // ("is" at the end of a long line, nothing after it — mid[j]: no comma or stop — RAG_IS)
       const phrase = !last && mid[j] ? mid[j] * (RAG_PHRASE * box) ** 2 : 0; // (j: where the next line starts)
       let shape = 0, spike = 0;
+      const tie = !last && tied[j] ? (RAG_TIE * box) ** 2 : 0; // (a tie broken: a line ending on "a", "an", "of", "from")
       const lone = n > 1 && !last && j - i <= 2 && w < (mid[j] ? RAG_LONE_MIN : RAG_LONE_PHRASE) * box && LONE_SCRIPT.test(keys[i] || '') ? (RAG_LONE * box) ** 2 : 0; // (one or two words on a line under half the box)
       const firstShort = l === 1 && i === 0 && !last && w < RAG_FIRST_MIN * box ? (RAG_FIRST * box) ** 2 : 0; // (a first line under RAG_FIRST_MIN of the box)
       const orphan = last && n > 1 && w < RAG_LAST_FLOOR * box && LONE_SCRIPT.test(keys[i] || '') ? (RAG_LONE * box) ** 2 : 0; // (a last line under a quarter of the box)
@@ -944,11 +959,11 @@
         if ((b - a > st && c - b > st && w - c > st) || (a - b > st && b - c > st && c - w > st)) stair = (RAG_STAIR * box) ** 2;
       }
       const heavy = last && above >= 0 && w - span(above, i) > RAG_STEP * box ? (RAG_HEAVY * box) ** 2 : 0; // (a last line longer than the one above it)
-      if (!desk) return stack + soft + phrase + shape + spike + lone + firstShort + orphan + stair + heavy + (last ? (w < box * RAG_LAST_MIN ? short * short : RAG_LAST * short * short) : short * short);
+      if (!desk) return tie + stack + soft + phrase + shape + spike + lone + firstShort + orphan + stair + heavy + (last ? (w < box * RAG_LAST_MIN ? short * short : RAG_LAST * short * short) : short * short);
       const jump = above >= 0 && !last && Math.abs(w - span(above, i)) > RAG_JUMP_STEP * box ? (RAG_JUMP * box) ** 2 : 0; // (two lines in a row far apart)
       const unsentence = !last && sentence.length && !sentence[j - 1] ? (RAG_SENTENCE * box) ** 2 : 0; // (a line that does not end a sentence)
       const edge = !last && w > RAG_EDGE_MIN * box ? (RAG_EDGE * box) ** 2 : 0; // (a line filled to the edge)
-      return jump + unsentence + edge + stack + soft + phrase + shape + spike + lone + firstShort + orphan + stair + heavy + (last ? (w < box * RAG_LAST_MIN ? short * short : RAG_LAST * short * short) : short * short);
+      return tie + jump + unsentence + edge + stack + soft + phrase + shape + spike + lone + firstShort + orphan + stair + heavy + (last ? (w < box * RAG_LAST_MIN ? short * short : RAG_LAST * short * short) : short * short);
     };
     // 1. The fewest lines, and a first answer: line by line, the cheapest way to each word for each
     // line count (the lines before taken from that way).
