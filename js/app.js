@@ -1570,6 +1570,13 @@
   };
   let navRuns = []; // the new notes' parts coming in
   let tintRun = 0;
+  const NAV_TINT_STOPS = 6; // the sheets on the way from the one palette's colour to the other's (tint)
+  const rgbOf = (c) => { if (c[0] !== '#') return c.match(/[\d.]+/g).slice(0, 3).map(Number); const h = c.slice(1), x = h.length === 3 ? h.replace(/./g, '$&$&') : h; return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)); }; // (rgb() as computed, or #hex)
+  const easeInOutAt = (t) => { // CSS ease-in-out, cubic-bezier(0.42, 0, 0.58, 1): its progress at time t
+    const bz = (u, p1, p2) => 3 * (1 - u) * (1 - u) * u * p1 + 3 * (1 - u) * u * u * p2 + u * u * u;
+    let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; (bz(m, 0.42, 0.58) < t ? (lo = m) : (hi = m)); }
+    return bz(lo, 0, 1);
+  };
   function endTint() { // the notes take their own colour back
     app.querySelectorAll(':scope > .notes-tint').forEach((el) => el.remove());
     notes.classList.remove('is-tinting');
@@ -1600,7 +1607,20 @@
       const sheet = (color) => { const el = document.createElement('div'); el.className = 'notes-tint'; el.style.backgroundColor = color; notes.before(el); return el; };
       if (!app.querySelector(':scope > .notes-tint')) sheet(from.bg); // (pressed again mid-way: the new sheets go over what is showing)
       notes.classList.add('is-tinting');
-      sheet(to.bg).animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-in-out', fill: 'both' });
+      // Mixed as light, not as numbers (2026-12-07): a sheet fading over another blends their sRGB values,
+      // and two dark colours of far hues meet darker than either — growth to drive was 30% darker
+      // half-way. So the way runs through NAV_TINT_STOPS sheets mixed in linear light, each fading in over
+      // the last in its share of the change (in time with ease-in-out): every channel still between the
+      // two colours, the brightness even.
+      const lin = (c) => c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      const srgb = (c) => c.map((v) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)));
+      const A = lin(rgbOf(from.bg)), B = lin(rgbOf(to.bg));
+      const at = (y) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; (easeInOutAt(m) < y ? (lo = m) : (hi = m)); } return lo; }; // (the time ease-in-out reaches y)
+      for (let k = 1; k <= NAV_TINT_STOPS; k++) {
+        const f = k / NAV_TINT_STOPS, t0 = at((k - 1) / NAV_TINT_STOPS), t1 = k === NAV_TINT_STOPS ? 1 : at(f);
+        const c = k === NAV_TINT_STOPS ? to.bg : `rgb(${srgb(A.map((a, i) => a + (B[i] - a) * f)).join(', ')})`;
+        sheet(c).animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.max(1, (t1 - t0) * ms), delay: t0 * ms, easing: 'linear', fill: 'both' });
+      }
       const run = ++tintRun;
       setTimeout(() => { if (run === tintRun) endTint(); }, ms + 30);
       [$('notesBtn'), $('nNext'), app.querySelector(':scope > .arrows')].forEach((el) => el.animate([{ color: from.fg }, { color: to.fg }], { duration: ms, easing: 'ease-in-out' }));
@@ -2815,7 +2835,7 @@
     lean.x += (lean.tx - lean.x) * LEAN_EASE;
     lean.y += (lean.ty - lean.y) * LEAN_EASE;
     const settled = Math.abs(lean.tx - lean.x) < 0.05 && Math.abs(lean.ty - lean.y) < 0.05;
-    const thumb = document.querySelector('#nVideoPin .thumb');
+    const thumb = document.querySelector('#nVideoPin button.thumb'); // (a video or music to play: a book's cover is a picture only, so it stays still — Bill, 2026-12-07)
     if (thumb && state.mode === 'notes') thumb.style.translate = `${lean.x.toFixed(2)}px ${lean.y.toFixed(2)}px`;
     lean.raf = settled ? 0 : requestAnimationFrame(leanStep);
   }
@@ -2826,7 +2846,7 @@
   }
 
   notes.addEventListener('mousemove', (e) => {
-    if (!mqHoverDesktop.matches || reduceMotion.matches || app.classList.contains('is-dim')) return;
+    if (!mqHoverDesktop.matches || reduceMotion.matches || app.classList.contains('is-dim') || !document.querySelector('#nVideoPin button.thumb')) return;
     leanTo((e.clientX / window.innerWidth - 0.5) * 2 * LEAN_X, (e.clientY / window.innerHeight - 0.5) * 2 * LEAN_Y);
   });
   notes.addEventListener('mouseleave', () => leanTo(0, 0));
