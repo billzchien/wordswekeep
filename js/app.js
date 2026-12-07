@@ -4165,9 +4165,9 @@
       if (!e.repeat && !app.classList.contains('is-typing')) setMode(state.mode === 'notes' ? 'main' : 'notes'); // (while the quote types in, Notes is not there yet)
       return;
     }
-    if (state.mode === 'notes' && !mqMobile.matches && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) {
-      e.preventDefault(); // notes: left / right change the quote (up / down scroll the notes); the pressed arrow rolls
-      const dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (state.mode === 'notes' && !mqMobile.matches && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key) && !(e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) {
+      e.preventDefault(); // notes: the arrow keys change the quote, down / right on, up / left back, as on the page (Bill, 2026-12-07; up / down never scrolled the notes: the keys go to the page, not the notes' scroller); the pressed arrow rolls
+      const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
       return notesGo(dir, $(dir > 0 ? 'nextBtn' : 'prevBtn'));
     }
     if (state.mode !== 'main' || !$('menu').hidden) return;
