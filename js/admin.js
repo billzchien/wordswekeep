@@ -2382,6 +2382,11 @@
           if (loose && (!cut || (loose.length < cut.length && ragShaped(widths(cut), box)))) cut = loose; // (Bill: "ideally 'of' is tied", but where the rag is at its worst it may break)
         }
         if (!cut) return;
+        const lineWidths = (c) => { const e = [0, ...c, part.length]; return e.slice(0, -1).map((a, m) => part.slice(a, e[m + 1]).reduce((t, w, i) => t + w.width + (i ? gap[from + a + i] : 0), 0)); };
+        if (cut.length > 1 && grows(lineWidths(cut), box)) { // (the preview is the desktop page; a rag that grows: stepping in allowed — RAG_STAIR_IN, js/app.js)
+          const stepped = ragBreaks(part.map((w) => w.width), open, gap.slice(from, k), box, keys, mid, sentence, [], true);
+          if (stepped && stepped.length === cut.length && !grows(lineWidths(stepped), box)) cut = stepped;
+        }
         cut.forEach((c) => breaks.push(from + c));
         from = k;
       }
@@ -2414,6 +2419,16 @@
   // line rather than let "world" up).
   const RAG_SHAPE = 0.3, RAG_STEP = 0.05;
   const RAG_STAIR = 0.5, RAG_STAIR_STEP = 0.02; // four lines in a row each growing or each shrinking, the last included (js/app.js)
+  // A rag that grows (Bill, 2026-12-06, No. 46 at 1440: "The journey changes you; / it should change you. You take /
+  // something with you. Hopefully, you / leave something good behind.", 58 68 79 67 — "the reverse gentle stairs is
+  // better than a shortest first line to longest last line", but "we will still prefer zigzag over the steps"): on
+  // desktop and tablet, where the lines chosen have three in a row each longer by RAG_STEP (`grows`), the rag is set
+  // again with a stair stepping in costing RAG_STAIR_IN, and that way is kept when nothing in it grows, in as many
+  // lines: "The journey changes you; it should / change you. You take something / with you. Hopefully, you leave /
+  // something good behind." (78 73 67 54). Everywhere else a stair costs RAG_STAIR either way (cheaper everywhere, it
+  // turned No. 10, 47 and 65's zigzags into steps).
+  const RAG_STAIR_IN = 0.05;
+  const grows = (w, box) => w.some((x, t) => t >= 2 && x - w[t - 1] > RAG_STEP * box && w[t - 1] - w[t - 2] > RAG_STEP * box);
   const RAG_HEAVY = 0.35; // a last line more than RAG_STEP longer than the one above it (js/app.js)
   const RAG_SPIKE = 0.35, RAG_SPIKE_STEP = 0.25; // a line more than RAG_SPIKE_STEP longer than both lines around it (js/app.js)
   // (A copy of js/app.js.) Whether lines of these widths make one of the shapes ragBreaks avoids where it can — a wedge or a
@@ -2452,7 +2467,7 @@
   const RAG_IS = 0.3, RAG_IS_MIN = 0.8;
   const SENTENCE_END = /[.?!…。！？]["'”’)\]»」』]*$/;
   const stackKey = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  function ragBreaks(width, open, gap, box, keys = [], mid = [], sentence = [], tied = []) {
+  function ragBreaks(width, open, gap, box, keys = [], mid = [], sentence = [], tied = [], stepIn = false) {
     const desk = true; // (the preview is the desktop page: the tuned rag, js/app.js)
     const n = width.length, W = [0], G = [0];
     for (let k = 0; k < n; k++) { W.push(W[k] + width[k]); G.push(G[k] + gap[k]); } // (gap[k]: the space before word k, on one line with it)
@@ -2477,7 +2492,8 @@
       let stair = 0;
       if (above3 >= 0) { // four lines: this one and the three before it
         const a = span(above3, above2), b = span(above2, above), c = span(above, i), st = RAG_STAIR_STEP * box;
-        if ((b - a > st && c - b > st && w - c > st) || (a - b > st && b - c > st && c - w > st)) stair = (RAG_STAIR * box) ** 2;
+        if (b - a > st && c - b > st && w - c > st) stair = (RAG_STAIR * box) ** 2;
+        else if (a - b > st && b - c > st && c - w > st) stair = ((stepIn ? RAG_STAIR_IN : RAG_STAIR) * box) ** 2; // (stepping in, where the rag would otherwise grow: RAG_STAIR_IN)
       }
       const heavy = last && above >= 0 && w - span(above, i) > RAG_STEP * box ? (RAG_HEAVY * box) ** 2 : 0; // (a last line longer than the one above it)
       if (!desk) return tie + stack + soft + phrase + shape + spike + lone + firstShort + orphan + stair + heavy + (last ? (w < box * RAG_LAST_MIN ? short * short : RAG_LAST * short * short) : short * short);

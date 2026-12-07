@@ -809,6 +809,11 @@
           if (loose && (!cut || (loose.length < cut.length && ragShaped(widths(cut), box)))) cut = loose; // (Bill: "ideally 'of' is tied", but where the rag is at its worst it may break)
         }
         if (!cut) return plain();
+        const lineWidths = (c) => { const e = [0, ...c, part.length]; return e.slice(0, -1).map((a, m) => part.slice(a, e[m + 1]).reduce((t, w, i) => t + w.width + (i ? gap[from + a + i] : 0), 0)); };
+        if (!mqMobile.matches && cut.length > 1 && grows(lineWidths(cut), box)) { // (a rag that grows: stepping in allowed — RAG_STAIR_IN)
+          const stepped = ragBreaks(part.map((w) => w.width), open, gap.slice(from, k), box, keys, mid, sentence, [], true);
+          if (stepped && stepped.length === cut.length && !grows(lineWidths(stepped), box)) cut = stepped;
+        }
         cut.forEach((c) => breaks.push(from + c));
         const ends = [0, ...cut, part.length], lineW = ends.slice(0, -1).map((a, n) => part.slice(a, ends[n + 1]).reduce((t, w, i) => t + w.width + (i ? gap[from + a + i] : 0), 0));
         shaped = shaped || ragShaped(lineW, box);
@@ -853,6 +858,16 @@
   // …cannot read / …who cannot / learn, unlearn, and relearn."), so they cost RAG_STAIR, more than
   // RAG_HEAVY. Three in a row keep RAG_SHAPE (No. 22's 60 75 88 77 on a phone stays allowed).
   const RAG_STAIR = 0.5, RAG_STAIR_STEP = 0.02; // (a step of a stair: 2% of the box — No. 3's 87 75 72 61 has a 3.6% step, under RAG_STEP)
+  // A rag that grows (Bill, 2026-12-06, No. 46 at 1440: "The journey changes you; / it should change you. You take /
+  // something with you. Hopefully, you / leave something good behind.", 58 68 79 67 — "the reverse gentle stairs is
+  // better than a shortest first line to longest last line", but "we will still prefer zigzag over the steps"): on
+  // desktop and tablet, where the lines chosen have three in a row each longer by RAG_STEP (`grows`), the rag is set
+  // again with a stair stepping in costing RAG_STAIR_IN, and that way is kept when nothing in it grows, in as many
+  // lines: "The journey changes you; it should / change you. You take something / with you. Hopefully, you leave /
+  // something good behind." (78 73 67 54). Everywhere else a stair costs RAG_STAIR either way (cheaper everywhere, it
+  // turned No. 10, 47 and 65's zigzags into steps).
+  const RAG_STAIR_IN = 0.05;
+  const grows = (w, box) => w.some((x, t) => t >= 2 && x - w[t - 1] > RAG_STEP * box && w[t - 1] - w[t - 2] > RAG_STEP * box);
   // No heavy ending (Bill, 2026-10-13, No. 22 on a phone): a last line more than RAG_STEP longer
   // than the line above it reads heavier than a gentle wedge — "…of the motherfucker / who plays it
   // is 80 percent." (73%, 92%) against "…of the motherfucker who / plays it is 80 percent." (88%,
@@ -931,7 +946,7 @@
   }
   const RAG_OLD = LOCAL && /[?&]ragold\b/.test(location.search); // (localhost: ?ragold keeps the line-by-line answer, to compare: md/checks/rag-exact)
   const stackKey = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  function ragBreaks(width, open, gap, box, keys = [], mid = [], sentence = [], tied = []) {
+  function ragBreaks(width, open, gap, box, keys = [], mid = [], sentence = [], tied = [], stepIn = false) {
     const desk = !mqMobile.matches; // (desktop and tablet: the tuned rag; a phone: as it was)
     const n = width.length, W = [0], G = [0];
     for (let k = 0; k < n; k++) { W.push(W[k] + width[k]); G.push(G[k] + gap[k]); } // (gap[k]: the space before word k, on one line with it)
@@ -956,7 +971,8 @@
       let stair = 0;
       if (above3 >= 0) { // four lines: this one and the three before it
         const a = span(above3, above2), b = span(above2, above), c = span(above, i), st = RAG_STAIR_STEP * box;
-        if ((b - a > st && c - b > st && w - c > st) || (a - b > st && b - c > st && c - w > st)) stair = (RAG_STAIR * box) ** 2;
+        if (b - a > st && c - b > st && w - c > st) stair = (RAG_STAIR * box) ** 2;
+        else if (a - b > st && b - c > st && c - w > st) stair = ((stepIn ? RAG_STAIR_IN : RAG_STAIR) * box) ** 2; // (stepping in, where the rag would otherwise grow: RAG_STAIR_IN)
       }
       const heavy = last && above >= 0 && w - span(above, i) > RAG_STEP * box ? (RAG_HEAVY * box) ** 2 : 0; // (a last line longer than the one above it)
       if (!desk) return tie + stack + soft + phrase + shape + spike + lone + firstShort + orphan + stair + heavy + (last ? (w < box * RAG_LAST_MIN ? short * short : RAG_LAST * short * short) : short * short);
