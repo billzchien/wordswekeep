@@ -4165,7 +4165,23 @@
       if (!e.repeat && !app.classList.contains('is-typing')) setMode(state.mode === 'notes' ? 'main' : 'notes'); // (while the quote types in, Notes is not there yet)
       return;
     }
-    if (state.mode === 'notes' && !mqMobile.matches && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key) && !(e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) {
+    // Notes scroll by keyboard (Bill, 2026-12-07): the keys go to the page, never to the notes' own scroller,
+    // so it is done here — Shift+↑/↓ a step (plain ↑/↓ on a phone, where they change nothing), Page Up / Down a
+    // screen, Home / End the top and the end. Held, they keep going.
+    if (state.mode === 'notes' && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) {
+      const sc = $('notes'), h = sc.clientHeight;
+      const arrow = (e.key === 'ArrowDown' || e.key === 'ArrowUp') && (e.shiftKey || mqMobile.matches);
+      const by = arrow ? (e.key === 'ArrowDown' ? 1 : -1) * Math.round(h * (e.repeat ? 0.05 : 0.2)) // (held: small steps at the key's repeat, about 1.5 screens a second)
+        : e.key === 'PageDown' ? Math.round(h * 0.85) : e.key === 'PageUp' ? -Math.round(h * 0.85) : 0;
+      const to = e.key === 'Home' ? 0 : e.key === 'End' ? sc.scrollHeight : null;
+      if (by || to !== null) {
+        e.preventDefault();
+        if (!$('menu').hidden || !$('annOverlay').hidden || !$('videoOverlay').hidden || modeBusy || state.animating) return;
+        const behavior = reduceMotion.matches || e.repeat ? 'auto' : 'smooth';
+        return to !== null ? sc.scrollTo({ top: to, behavior }) : sc.scrollBy({ top: by, behavior });
+      }
+    }
+    if (state.mode === 'notes' && !mqMobile.matches && !e.repeat && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key) && !(e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) {
       e.preventDefault(); // notes: the arrow keys change the quote, down / right on, up / left back, as on the page (Bill, 2026-12-07; up / down never scrolled the notes: the keys go to the page, not the notes' scroller); the pressed arrow rolls
       const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
       return notesGo(dir, $(dir > 0 ? 'nextBtn' : 'prevBtn'));
