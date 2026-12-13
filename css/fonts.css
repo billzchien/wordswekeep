@@ -25,6 +25,7 @@
 @font-face { font-family: 'King';    src: url('https://fonts.wordswekeep.org/king.woff2?v=2') format('woff2');    font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Auserif'; src: url('https://fonts.wordswekeep.org/auserif.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Headline'; src: url('https://fonts.wordswekeep.org/headline.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Editorial'; src: url('https://fonts.wordswekeep.org/editorial.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 
 :root {
   --native-serif: 'Noto Serif SC', 'Songti SC', serif;
@@ -136,6 +137,16 @@
 [data-font="headline"][data-tier="m"]  { --qf-scale: 0.9; }
 [data-font="headline"][data-tier="s"],
 [data-font="headline"][data-tier="xs"] { --qf-scale: 0.85; }
+
+/* Editorial (PP Editorial Old Regular, Pangram Pangram; 2026-12-13): a serif. Rough starting values
+   for Bill to tune in the Fonts tab: its capitals (800/1000) are taller than Instrument's (720), so it
+   starts at 0.9 to meet Instrument's capital height. Its ss01 (alternates) and dlig are left off. */
+[data-font="editorial"] { --qf-family: 'Editorial', var(--native-serif); --qf-style: normal; --qf-leading: 1.15; --qf-tracking: -0.01em; --qf-features: "liga" 1, "clig" 1; }
+[data-font="editorial"][data-tier="l"]  { --qf-scale: 0.9; }
+[data-font="editorial"][data-tier="xl"] { --qf-scale: 0.765; } /* XShort: 0.85 × Short */
+[data-font="editorial"][data-tier="m"],
+[data-font="editorial"][data-tier="s"],
+[data-font="editorial"][data-tier="xs"] { --qf-scale: 0.85; }
 
 /* The original-language version is set in Noto (serif or sans, by the face's character) at the
    site's own native size: the face's scale does not apply to it. */
