@@ -1163,7 +1163,7 @@
     "keptBy": "Ella",
     "approvedAt": "2026-10-31T00:07:56.460Z",
     "submittedAt": "2026-10-30T15:22:23.949Z",
-    "font": "grotesk",
+    "font": "editorial",
     "id": 39
   },
   {
@@ -1687,7 +1687,7 @@
     "keptBy": null,
     "approvedAt": "2026-11-14T00:30:06.141Z",
     "submittedAt": "2026-11-14T00:25:37.010Z",
-    "font": "stone",
+    "font": "editorial",
     "id": 56
   },
   {
@@ -1929,7 +1929,7 @@
     "keptBy": "Soum",
     "approvedAt": "2026-11-20T04:28:31.315Z",
     "submittedAt": "2026-11-19T03:19:44.746Z",
-    "font": "round",
+    "font": "editorial",
     "id": 64
   },
   {
@@ -2074,7 +2074,7 @@
       "kind": "person",
       "name": "Fabián",
       "nativeName": null,
-      "country": null,
+      "country": "IT",
       "origin": null
     },
     "source": {
@@ -2089,7 +2089,7 @@
     "keptBy": "Ted",
     "approvedAt": "2026-12-13T02:50:19.388Z",
     "submittedAt": "2026-12-12T23:16:00.471Z",
-    "font": "sketch",
+    "font": "editorial",
     "id": 69
   }
 ]
