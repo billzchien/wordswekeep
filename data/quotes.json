@@ -2062,5 +2062,34 @@
       67
     ],
     "id": 68
+  },
+  {
+    "status": "live",
+    "text": "The world doesn’t look so cruel when you’re moving through it one step at a time.",
+    "originalLanguage": null,
+    "categories": [
+      "perspective"
+    ],
+    "author": {
+      "kind": "person",
+      "name": "Fabián",
+      "nativeName": null,
+      "country": null,
+      "origin": null
+    },
+    "source": {
+      "title": "When in doubt, Go for a Walk",
+      "year": 2025,
+      "kind": "writing",
+      "link": "https://fabiansjournal.bearblog.dev/when-in-doubt-go-for-a-walk/"
+    },
+    "context": "I discovered this through kottke.org, where Jason Kottke shared Fabián’s post in July 2025.",
+    "annotations": [],
+    "reflection": "Walking is beneficial for life, work, relationships, or any other problem-solving contexts, because it distances yourself from your thoughts at hand. And it lets you come back to your world with a fresh mindset. The same could also be true for a lot of activities. I recommend a good walk.",
+    "keptBy": "Ted",
+    "approvedAt": "2026-12-13T02:50:19.388Z",
+    "submittedAt": "2026-12-12T23:16:00.471Z",
+    "font": "sketch",
+    "id": 69
   }
 ]
