@@ -2091,5 +2091,35 @@
     "submittedAt": "2026-12-12T23:16:00.471Z",
     "font": "editorial",
     "id": 69
+  },
+  {
+    "status": "live",
+    "text": "I’d like to think that what I create is a form of AI called “Artistic Intelligence”.",
+    "originalLanguage": null,
+    "categories": [
+      "perspective",
+      "drive"
+    ],
+    "author": {
+      "kind": "self",
+      "name": "Kevin",
+      "nativeName": null,
+      "country": "US",
+      "origin": null
+    },
+    "source": {
+      "title": null,
+      "year": 2026,
+      "kind": "personal",
+      "link": null
+    },
+    "context": "My lifetime experiences as an Art Director and Graphic Designer.",
+    "annotations": [],
+    "reflection": "A reaction to Artificial Intelligence (AI).",
+    "keptBy": null,
+    "approvedAt": "2026-12-15T02:50:31.334Z",
+    "submittedAt": "2026-12-14T16:47:00.023Z",
+    "font": "instrument",
+    "id": 70
   }
 ]
