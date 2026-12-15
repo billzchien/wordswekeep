@@ -140,8 +140,9 @@
 
 /* Editorial (PP Editorial Old Regular, Pangram Pangram; 2026-12-13): a serif. Rough starting values
    for Bill to tune in the Fonts tab: its capitals (800/1000) are taller than Instrument's (720), so it
-   starts at 0.9 to meet Instrument's capital height. Its ss01 (alternates) and dlig are left off. */
-[data-font="editorial"] { --qf-family: 'Editorial', var(--native-serif); --qf-style: normal; --qf-leading: 1.15; --qf-tracking: -0.01em; --qf-features: "liga" 1, "clig" 1; }
+   starts at 0.9 to meet Instrument's capital height. Its dlig (347 pairs, mostly a capital and the next letter) on since 2026-12-14 (Bill, from
+   md/checks/faces/editorial); its ss01 (alternate J f j y) left off. */
+[data-font="editorial"] { --qf-family: 'Editorial', var(--native-serif); --qf-style: normal; --qf-leading: 1.15; --qf-tracking: -0.01em; --qf-features: "liga" 1, "dlig" 1, "clig" 1; }
 [data-font="editorial"][data-tier="l"]  { --qf-scale: 0.9; }
 [data-font="editorial"][data-tier="xl"] { --qf-scale: 0.765; } /* XShort: 0.85 × Short */
 [data-font="editorial"][data-tier="m"],
