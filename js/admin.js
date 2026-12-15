@@ -760,6 +760,10 @@
     related: relatedIds(q), // the numbers of the quotes shown under it as "Related/"
     relatedNot: [...(q.relatedNot || [])], // suggested ones taken off: never filled in again
   });
+  // "Myself" (Bill, 2026-12-14): who said it is who keeps it, so the name kept is the author's — never
+  // "a fellow human". While the kind is Myself the Kept-by field follows the name and is not typed into.
+  const selfKept = (d) => { if (d.author.kind === 'self') d.keptBy = d.author.name; return d; };
+  function lockKept(d) { const self = d.author.kind === 'self'; $('fKeptBy').readOnly = self; $('fKeptBy').value = self ? d.author.name : d.keptBy; } // (what is saved: fromDraft)
   function fromDraft(d, q) {
     const t = (s) => s.trim();
     const hasSource = !!d.source.kind && d.source.kind !== 'personal';
@@ -777,7 +781,7 @@
     q.context = t(d.context) || null;
     q.annotations = d.annotations.filter((a) => a.matched && a.word.trim() && (!a.orig || q.originalLanguage)).map((a) => ({ word: a.word.trim(), explanation: a.explanation.trim(), ...(a.orig ? { in: 'original' } : {}) })); // locked rows only
     q.reflection = t(d.reflection);
-    q.keptBy = t(d.keptBy) || null;
+    q.keptBy = t(d.author.kind === 'self' ? d.author.name : d.keptBy) || null;
     q.font = d.font;
     if (d.notFirst) q.notFirst = true; else delete q.notFirst; // only ever present when set
     if (d.related && d.related.length) q.related = [...d.related]; else delete q.related; // likewise
@@ -913,6 +917,7 @@
     relockAnn(edit.draft);
     edit.langPicked = !!edit.draft.lang && edit.draft.lang !== 'other'; // a stored language is kept; 'other' is guessed again as the words change
     edit.orig = clone(edit.draft);
+    selfKept(edit.draft); // a stored Myself quote kept by no one (or another name): shown as an unsaved change
     admin.dataset.kind = f.tab;
     tab = 'quotes';
     $('backBtn').dataset.href = '#quotes';
@@ -1171,7 +1176,7 @@
   bind('fText', (v) => { edit.draft.text = v; followAnn(); drawFont(); });
   // The language is guessed from the words until the admin picks one; a picked language stays.
   bind('fOriginal', (v) => { edit.draft.original = v; followAnn(); if (!edit.langPicked) { edit.draft.lang = v.trim() ? detectLang(v, placeOf(edit.draft)) : ''; lang.set(edit.draft.lang); } drawFont(); });
-  bind('fName', (v) => { edit.draft.author.name = v; clearTimeout(drawCovers.t); drawCovers.t = setTimeout(drawCovers, 600); clearTimeout(autoSong.t); autoSong.t = setTimeout(autoSong, 600); });
+  bind('fName', (v) => { edit.draft.author.name = v; if (edit.draft.author.kind === 'self') lockKept(selfKept(edit.draft)); clearTimeout(drawCovers.t); drawCovers.t = setTimeout(drawCovers, 600); clearTimeout(autoSong.t); autoSong.t = setTimeout(autoSong, 600); });
   bind('fNative', (v) => { edit.draft.author.nativeName = v; });
   bind('fTitle', (v) => { edit.draft.source.title = v; clearTimeout(drawCovers.t); drawCovers.t = setTimeout(drawCovers, 600); clearTimeout(autoSong.t); autoSong.t = setTimeout(autoSong, 600); }); // (a book: its covers are looked for again once the typing pauses; a song: its link)
   bind('fLink', (v) => { const was = videoKey(edit.draft.source.link); edit.draft.source.link = v; if (edit.draft.source.crop && videoKey(v) !== was) edit.draft.source.crop = null; /* (another video: its crop goes) */ if ($('fLink').closest('.fw').classList.contains('is-warn')) warnLink(''); clearTimeout(drawVideo.t); drawVideo.t = setTimeout(drawVideo, 400); }); // (the preview follows once the typing pauses)
@@ -1244,7 +1249,7 @@
     const countryLabel = kind === 'character' ? 'Source country or region' : 'Country or region';
     country.input.placeholder = countryLabel; country.input.setAttribute('aria-label', countryLabel);
   }
-  const who = combo($('fWho'), { options: WHO, placeholder: 'Who said or wrote it', keep: true, select: true, onChange: (v) => { if (!edit || !v || edit.draft.author.kind === v) return; mark('who'); edit.draft.author.kind = v; showWho(v); updateDirty(); autoSong(); } });
+  const who = combo($('fWho'), { options: WHO, placeholder: 'Who said or wrote it', keep: true, select: true, onChange: (v) => { if (!edit || !v || edit.draft.author.kind === v) return; mark('who'); edit.draft.author.kind = v; lockKept(selfKept(edit.draft)); showWho(v); updateDirty(); autoSong(); } });
   const origin = combo($('fOrigin'), { options: [...ORIGINS, NOT_SURE], placeholder: 'Where is it from', onChange: (v) => { if (!edit) return; mark('origin'); edit.draft.author.origin = v; reguessLang(); updateDirty(); } });
   const kind = combo($('fKind'), { options: KINDS, placeholder: 'Source category', onChange: (v) => { linkHint(v); if (!edit) return; mark('kind'); edit.draft.source.kind = v; showSourceFields(!!v && v !== 'personal'); updateDirty(); autoSong(); } });
   const lang = combo($('fLang'), { options: LANGUAGES, placeholder: 'Language', onChange: (v) => {
@@ -2197,7 +2202,7 @@
     autoPlace(); // ("Not sure" where it is from: found if it can be)
     healthWarn = false; warnCover(''); warnLink('');
     fieldHealth(); linkFieldHealth(); // (a link or cover that no longer works: its field says so)
-    $('fContext').value = d.context; $('fReflection').value = d.reflection; $('fKeptBy').value = d.keptBy;
+    $('fContext').value = d.context; $('fReflection').value = d.reflection; lockKept(d);
     typedFields().forEach((f) => { f.dir = 'auto'; fieldLook(f); }); // (the quote's fields, as filled)
     font.set(d.font); lang.set(d.lang); drawFont();
     renderAnn();
@@ -2830,7 +2835,7 @@
     n.source.title = d.source.title === d.source.title.toLowerCase() ? n.source.title.replace(/(^|\s)(\p{Ll})(?=\p{L}{3,})/gu, (m, s, c) => s + c.toUpperCase()).replace(/^(\p{Ll})/u, (c) => c.toUpperCase()) : n.source.title; // an all-lowercase title gets its long words capitalised
     n.source.link = d.source.link.trim();
     n.keptBy = d.keptBy.trim().replace(/^(\p{Ll})/u, (c) => c.toUpperCase());
-    return n;
+    return selfKept(n);
   }
   $('cleanupBtn').addEventListener('click', () => {
     const before = edit.draft, after = cleanup(before);
