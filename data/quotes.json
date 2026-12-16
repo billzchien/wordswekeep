@@ -889,7 +889,7 @@
       "title": "What is an Emotion?",
       "year": 1884,
       "kind": "writing",
-      "link": "https://emotion.wisc.edu/wp-content/uploads/sites/1353/2020/11/James_1884_What_is_an_Emotion.pdf"
+      "link": null
     },
     "context": "In that original academic text, James wrote: “We don’t laugh because we’re happy—we’re happy because we laugh.” Over the decades, educators, music therapists, and psychologists adapted his original “laughing” phrasing into “singing” to directly explain the therapeutic, physical benefits of music on the human brain.",
     "annotations": [],
@@ -2121,5 +2121,71 @@
     "submittedAt": "2026-12-14T16:47:00.023Z",
     "font": "instrument",
     "id": 70
+  },
+  {
+    "status": "live",
+    "text": "To define is to limit.",
+    "originalLanguage": null,
+    "categories": [
+      "perspective"
+    ],
+    "author": {
+      "kind": "character",
+      "name": "Lord Henry Wotton",
+      "nativeName": null,
+      "country": "IE",
+      "origin": null
+    },
+    "source": {
+      "title": "The Picture of Dorian Gray",
+      "year": 1890,
+      "kind": "book",
+      "link": null,
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication/e1/3a/3e/mzi.fpawsjav.jpg/600x600bb.jpg"
+    },
+    "context": "From Oscar Wilde’s novel The Picture of Dorian Gray, about a young man who stays beautiful while a portrait of him ages in his place. The line belongs to Lord Henry, a charming, cynical friend who loves clever sayings. When a woman asks him, “What are you?” he answers, “To define is to limit.” In other words, once you put a label on yourself, you shut out everything else you could be. \n\nI paired it with two other lines: “Life is about creating yourself,” a saying often credited to George Bernard Shaw, and Spencer Johnson’s question, “What would you do if you weren’t afraid?”",
+    "annotations": [],
+    "reflection": "I needed to articulate something I was struggling with in the moment: the frustration I felt by being chained to the everlasting journey of seeking my identity, and the dissatisfaction that came with the open-ending of what’s unknown to me. Question something you realize needs to be confronted.",
+    "keptBy": "Michelle",
+    "approvedAt": "2026-12-16T00:43:00.969Z",
+    "submittedAt": "2026-12-15T21:02:10.087Z",
+    "font": "king",
+    "id": 71
+  },
+  {
+    "status": "live",
+    "text": "Life is coming from you and not at you.",
+    "originalLanguage": null,
+    "categories": [
+      "perspective",
+      "growth"
+    ],
+    "author": {
+      "kind": "person",
+      "name": "Timothee Chalamet",
+      "nativeName": null,
+      "country": "US",
+      "origin": null
+    },
+    "source": {
+      "title": "Timothée Chalamet Gets Deep With Zendaya",
+      "year": 2021,
+      "kind": "speech",
+      "link": "https://youtu.be/GyOtJ20t0oA?si=9G_HqGDWIS7CMFhk&t=319",
+      "crop": {
+        "x": 0.1201,
+        "y": 0,
+        "w": 0.3169,
+        "h": 1
+      }
+    },
+    "context": "Chalamet said this in a 2021 interview with Zendaya before the release of Dune, when the conversation turned to fate and destiny. He was borrowing from William Ernest Henley’s poem “Invictus”: “You could be the master of your fate, you could be the captain of your soul, but you have to realize that life is coming from you and not at you, and that takes time.”",
+    "annotations": [],
+    "reflection": "Lifre is all about perspective and I finally understood that recently.",
+    "keptBy": "emmi",
+    "approvedAt": "2026-12-16T00:43:00.969Z",
+    "submittedAt": "2026-12-15T21:38:51.645Z",
+    "font": "auserif",
+    "id": 72
   }
 ]
