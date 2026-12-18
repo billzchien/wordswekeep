@@ -2187,5 +2187,35 @@
     "submittedAt": "2026-12-15T21:38:51.645Z",
     "font": "auserif",
     "id": 72
+  },
+  {
+    "status": "live",
+    "text": "I see myself as a well-working lens, a perceiver of something that exists independently of me: don’t look at me,  look at what I’ve found.",
+    "originalLanguage": null,
+    "categories": [
+      "perspective",
+      "drive"
+    ],
+    "author": {
+      "kind": "person",
+      "name": "Hedda Sterne",
+      "nativeName": null,
+      "country": "US",
+      "origin": null
+    },
+    "source": {
+      "title": "Bomb Magazine",
+      "year": 1992,
+      "kind": "speech",
+      "link": "https://bombmagazine.org/articles/1992/04/01/hedda-sterne/"
+    },
+    "context": null,
+    "annotations": [],
+    "reflection": "As designer, those words resonate with me. I like people see and focus on the works first. Designing not because want to be known, but to share ideas to the world, even just to one person.",
+    "keptBy": "Al",
+    "approvedAt": "2026-12-18T02:17:19.902Z",
+    "submittedAt": "2026-12-17T23:28:35.838Z",
+    "font": "rondeau",
+    "id": 73
   }
 ]
