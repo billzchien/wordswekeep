@@ -576,6 +576,13 @@ ul { list-style: none; }
 .notes .quote[data-tier="m"]  { --q-size: var(--quote-m-notes); }
 .notes .quote[data-tier="s"]  { --q-size: var(--quote-s-notes); }
 .notes .quote[data-tier="xs"] { --q-size: var(--quote-xs-notes); }
+/* The notes quote can be selected and copied (people asked to copy the words; Bill, 2026-12-17) —
+   the quote only: its language button and the rest of the notes stay unselectable, and the main
+   page's quote too. The highlight is the notes' own colours turned over: the text colour behind,
+   the letters in the background colour. js/app.js → copy: the words as they are kept, without the
+   rag's line breaks. */
+.app[data-mode="notes"] #nQuoteWrap .quote { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+#nQuoteWrap .quote::selection, #nQuoteWrap .quote ::selection { color: var(--bg); background: var(--fg); }
 
 /* Annotated words (and the link in a menu description, the privacy page's email address — Bill,
    2026-10-10; the form's "Need an idea", 2026-10-22): hairline dashed underline. */

@@ -1586,6 +1586,7 @@
   function notesGo(dir, btn) {
     if (state.mode !== 'notes' || modeBusy || langBusy || state.animating || state.list.length < 2) return;
     if (!$('annOverlay').hidden || !$('videoOverlay').hidden || !$('menu').hidden) return;
+    clearQuoteSelection();
     const i = mod(state.idx + dir, state.list.length), q = state.list[i];
     const theme = pickTheme(q);
     const swap = () => {
@@ -2581,6 +2582,7 @@
   function setMode(mode) {
     flushLanding();
     if (modeBusy || langBusy || state.animating || mode === state.mode) return;
+    clearQuoteSelection(); // (copying the notes quote: the selection does not travel)
     if (rgbLens) rgbLens.off(); // (the RGB lens: off before the quote is measured and carried into notes)
     // With the music on, the scan has a sound (Bill, 2026-10-15): the music cuts as it starts
     // (NOTES_CUT_S, not the 3s fade) and fades back in as notes close, as before.
@@ -2929,6 +2931,7 @@
 
   function toggleLanguage() {
     if (langBusy || modeBusy || state.animating) return;
+    clearQuoteSelection(); // (copying the notes quote: the selection does not travel)
     flushLanding();
     const inNotes = state.mode === 'notes';
     const render = () => (inNotes ? renderNotesQuote() : renderDeck());
@@ -3009,11 +3012,65 @@
   app.addEventListener('click', (e) => {
     if (e.target.closest('[data-lang]')) return toggleLanguage();
     const ann = e.target.closest('[data-ann]');
-    if (ann) return openAnnotation(ann);
+    if (ann) return quoteSelected() ? undefined : openAnnotation(ann); // (a drag that selected words ends on an underlined one: not a tap)
     const thumb = e.target.closest('[data-video]');
     if (thumb) return openVideo(thumb);
     if (quoteTap(e)) { app.classList.remove('is-over-quote'); setMode('notes'); }
   });
+
+  /* ---------- Copying the notes quote (Bill, 2026-12-17) ----------
+     People asked to copy the words: in notes the quote, and only the quote, can be selected
+     (css: #nQuoteWrap .quote, its highlight in the notes' colours turned over). What is copied is
+     the words as they are kept — the selected stretch mapped back onto the quote's own text — not
+     as set: without the rag's line breaks (lockLines, evenLines), the word joiners and no-break
+     spaces that keep a line from ending badly (noOrphans), or Poet's three periods for an
+     ellipsis. A poem's own line breaks stay. The selection goes as the quote changes, switches
+     language or notes close (the quote is rebuilt or carried off), and with a press anywhere
+     else in notes. */
+  const notesQuote = () => $('nQuoteWrap').querySelector('.quote');
+  function quoteSelected() {
+    const sel = getSelection(), q = notesQuote();
+    return !!(q && sel && sel.rangeCount && !sel.isCollapsed && q.contains(sel.getRangeAt(0).commonAncestorContainer));
+  }
+  function clearQuoteSelection() {
+    const sel = getSelection(), q = notesQuote();
+    if (q && sel && sel.rangeCount && q.contains(sel.getRangeAt(0).commonAncestorContainer)) sel.removeAllRanges();
+  }
+  // shown index → index in the kept text: the shown text only ever adds characters (a break after
+  // a hyphen or a CJK character, a word joiner) or swaps them (a space for a break or a no-break
+  // space, three periods for an ellipsis).
+  function keptIndex(shown, kept) {
+    const map = new Array(shown.length + 1);
+    let i = 0, j = 0;
+    while (i < shown.length) {
+      map[i] = j;
+      const c = shown[i], k = kept[j];
+      if (c === k) { i++; j++; }
+      else if (c === WJ) i++;
+      else if ((c === '\n' || c === NBSP) && /\s/.test(k || '')) { i++; j++; }
+      else if (c === '\n') i++;
+      else if (c === '.' && k === '…' && shown.startsWith('...', i)) { map[i + 1] = map[i + 2] = j; i += 3; j++; }
+      else { i++; j++; }
+    }
+    map[shown.length] = j;
+    return map;
+  }
+  document.addEventListener('copy', (e) => {
+    if (!quoteSelected() || !e.clipboardData) return;
+    const q = notesQuote(), r = getSelection().getRangeAt(0);
+    const before = document.createRange();
+    before.selectNodeContents(q);
+    before.setEnd(r.startContainer, r.startOffset);
+    const start = before.toString().length, end = start + r.toString().length;
+    const item = current(), orig = item.originalLanguage;
+    const kept = q.hasAttribute('lang') && orig ? orig.text : item.text; // (the original is the one shown with a lang attribute: quoteHTML)
+    const map = keptIndex(q.textContent, kept);
+    const text = kept.slice(map[start], map[Math.min(end, map.length - 1)]).trim();
+    if (!text) return;
+    e.clipboardData.setData('text/plain', text);
+    e.preventDefault();
+  });
+  notes.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.target.closest('#nQuoteWrap .quote')) clearQuoteSelection(); });
 
   /* Tapping the quote on the main page opens notes (Bill, 2026-10-11): a shortcut beside Notes,
      which stays. In notes only Close closes them (Bill, the same day: tapping the quote there
