@@ -25,7 +25,7 @@
 @font-face { font-family: 'King';    src: url('https://fonts.wordswekeep.org/king.woff2?v=2') format('woff2');    font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Auserif'; src: url('https://fonts.wordswekeep.org/auserif.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Headline'; src: url('https://fonts.wordswekeep.org/headline.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Editorial'; src: url('https://fonts.wordswekeep.org/editorial.woff2?v=2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Editorial'; src: url('https://fonts.wordswekeep.org/editorial.woff2?v=3') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 
 :root {
   --native-serif: 'Noto Serif SC', 'Songti SC', serif;
@@ -141,8 +141,8 @@
 /* Editorial (PP Editorial Old Regular, Pangram Pangram; 2026-12-13): a serif. Rough starting values
    for Bill to tune in the Fonts tab: its capitals (800/1000) are taller than Instrument's (720), so it
    starts at 0.9 to meet Instrument's capital height. Its dlig (mostly a capital and the next letter) on since 2026-12-14 (Bill, from
-   md/checks/faces/editorial); 71 of its 347 pairs taken out of the file 2026-12-17 (convert.py → EDITORIAL_DLIG_OFF;
-   ?v=2 so browsers fetch the new file); its ss01 (alternate J f j y) left off. */
+   md/checks/faces/editorial); 72 of its 347 pairs taken out of the file 2026-12-17 (convert.py → EDITORIAL_DLIG_OFF;
+   ?v=3 since ga ge were added and ss given back, so browsers fetch the new file); its ss01 (alternate J f j y) left off. */
 [data-font="editorial"] { --qf-family: 'Editorial', var(--native-serif); --qf-style: normal; --qf-leading: 1.15; --qf-tracking: -0.01em; --qf-features: "liga" 1, "dlig" 1, "clig" 1; }
 [data-font="editorial"][data-tier="l"]  { --qf-scale: 0.9; }
 [data-font="editorial"][data-tier="xl"] { --qf-scale: 0.765; } /* XShort: 0.85 × Short */
