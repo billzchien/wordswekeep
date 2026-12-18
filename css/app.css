@@ -582,7 +582,13 @@ ul { list-style: none; }
    the letters in the background colour. js/app.js → copy: the words as they are kept, without the
    rag's line breaks. */
 .app[data-mode="notes"] #nQuoteWrap .quote { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-#nQuoteWrap .quote::selection, #nQuoteWrap .quote ::selection { color: var(--bg); background: var(--fg); }
+#nQuoteWrap .quote::selection, #nQuoteWrap .quote ::selection { color: var(--bg); background: transparent; }
+/* The highlight's ground is drawn by the page, one layer under the whole quote (js/app.js →
+   drawQuoteSelection): the browser's own paints line by line, so with the quote's tight leading
+   the next line's ground covered the descenders above it (Bill, 2026-12-17: "managing" lost its
+   g's tail). Each line's box meets the next; the letters, in --bg, all sit above every box. */
+.q-sel { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.q-sel > i { position: absolute; background: var(--fg); }
 
 /* Annotated words (and the link in a menu description, the privacy page's email address — Bill,
    2026-10-10; the form's "Need an idea", 2026-10-22): hairline dashed underline. */

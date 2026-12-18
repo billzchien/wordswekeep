@@ -3034,7 +3034,7 @@
   }
   function clearQuoteSelection() {
     const sel = getSelection(), q = notesQuote();
-    if (q && sel && sel.rangeCount && q.contains(sel.getRangeAt(0).commonAncestorContainer)) sel.removeAllRanges();
+    if (q && sel && sel.rangeCount && q.contains(sel.getRangeAt(0).commonAncestorContainer)) { sel.removeAllRanges(); drawQuoteSelection(); } // (its ground at once, not at the next selectionchange: Close carries the quote off)
   }
   // shown index → index in the kept text: the shown text only ever adds characters (a break after
   // a hyphen or a CJK character, a word joiner) or swaps them (a space for a break or a no-break
@@ -3071,6 +3071,32 @@
     e.preventDefault();
   });
   notes.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.target.closest('#nQuoteWrap .quote')) clearQuoteSelection(); });
+  // The highlight's ground (css .q-sel): one box per selected line, under the whole quote, so no
+  // line's ground covers the letters of the line above (the browser's own highlight does, with the
+  // quote's tight leading). A line's box reaches the next selected line's, as the browser's did.
+  function drawQuoteSelection() {
+    const wrap = $('nQuoteWrap');
+    let layer = wrap.querySelector(':scope > .q-sel');
+    if (!quoteSelected()) { if (layer) layer.replaceChildren(); return; }
+    if (!layer) { layer = document.createElement('div'); layer.className = 'q-sel'; layer.setAttribute('aria-hidden', 'true'); wrap.prepend(layer); } // (the quote is rebuilt with wrap.innerHTML: the layer comes back as needed)
+    const at = wrap.getBoundingClientRect(), lines = [];
+    [...getSelection().getRangeAt(0).getClientRects()].forEach((r) => {
+      if (!(r.width > 0.5)) return;
+      const mid = (r.top + r.bottom) / 2;
+      const line = lines.find((l) => mid > l.top && mid < l.bottom);
+      if (line) line.boxes.push(r), Object.assign(line, { top: Math.min(line.top, r.top), bottom: Math.max(line.bottom, r.bottom) });
+      else lines.push({ top: r.top, bottom: r.bottom, boxes: [r] });
+    });
+    lines.sort((a, b) => a.top - b.top);
+    lines.forEach((l, i) => { const next = lines[i + 1]; if (next && next.top > l.bottom) l.bottom = next.top = (l.bottom + next.top) / 2; });
+    layer.replaceChildren(...lines.flatMap((l) => l.boxes.map((r) => {
+      const b = document.createElement('i');
+      b.style.cssText = `left:${(r.left - at.left).toFixed(2)}px;top:${(l.top - at.top).toFixed(2)}px;width:${r.width.toFixed(2)}px;height:${(l.bottom - l.top).toFixed(2)}px`;
+      return b;
+    })));
+  }
+  document.addEventListener('selectionchange', drawQuoteSelection);
+  window.addEventListener('resize', drawQuoteSelection);
 
   /* Tapping the quote on the main page opens notes (Bill, 2026-10-11): a shortcut beside Notes,
      which stays. In notes only Close closes them (Bill, the same day: tapping the quote there
