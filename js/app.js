@@ -3096,6 +3096,12 @@
     })));
   }
   document.addEventListener('selectionchange', drawQuoteSelection);
+  // A scroll of the notes takes the selection away (Bill, 2026-12-17) — not while the button is
+  // still down, when a drag past the window's edge scrolls the notes itself as it selects.
+  let quotePressed = false;
+  document.addEventListener('pointerdown', (e) => { quotePressed = e.button === 0 && !!e.target.closest && !!e.target.closest('#nQuoteWrap .quote'); }, true);
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => { quotePressed = false; }, true));
+  notes.addEventListener('scroll', () => { if (!quotePressed) clearQuoteSelection(); }, { passive: true });
   window.addEventListener('resize', drawQuoteSelection);
 
   /* Tapping the quote on the main page opens notes (Bill, 2026-10-11): a shortcut beside Notes,
