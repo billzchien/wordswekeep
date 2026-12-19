@@ -13,6 +13,7 @@ html { -webkit-tap-highlight-color: transparent; }
    areas there (env() is 0, measured on iOS 26 — Bill, 2026-12-18), so the room is fixed; should
    iOS ever report more, env() wins. */
 :root.is-app { --safe-t: max(env(safe-area-inset-top, 0px), 24px); --safe-b: max(env(safe-area-inset-bottom, 0px), 20px); }
+:root.is-app { --main-quote-lift: calc(40 * var(--u) + 64px); } /* the page starts under the status bar (~62pt), so its centre is ~31 below the screen's: the quote rises 32 more (padding: half of it shows), back to 20 above the screen's centre (Bill, 2026-12-18) */
 
 :root {
   /* ---------- Color: base ---------- */
