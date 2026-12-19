@@ -631,16 +631,13 @@ ul { list-style: none; }
    Under the context, before the thoughts: "Related/", then each linked quote — its number, a
    dashed link as the menu's, in the palette's colour (lining figures, as "No. 8" at the top), over
    its words, indented as the keeper's name with the opening quotation mark hung in the margin.
-   A tap on the number: the sheet's contents fade out, the other quote's notes fade in
-   (js/app.js → toRelated). */
+   A tap on the number: the other quote's notes come in as the arrows bring the next one
+   (js/app.js → toRelated → notesGo). */
 .n-related { display: flex; flex-direction: column; gap: 1em; } /* "Related/" → the first, and one → the next: 1em (Figma 15) */
 .n-rel p { white-space: normal; }
 .n-rel { display: flex; flex-direction: column; gap: 4px; } /* the number → its words: 4px (Bill, 2026-11-21: they sat too close) */
 .n-rel-no { font-feature-settings: "ss01" 1, "ss07" 1, "dlig" 1, "lnum" 1, "pnum" 1; }
 .n-rel-q { text-indent: -0.45em; } /* the opening mark outside the words' left edge */
-.notes.is-leaving > * { opacity: 0 !important; transition: opacity 0.2s var(--ease) !important; }
-.notes.is-entering { transition: background-color 0.4s var(--ease); }
-.notes.is-entering > * { animation: fade-in 0.4s var(--ease) both; }
 
 /* ---------- Notes: on to the next quote's notes (since 2026-11-24; js/app.js → notesGo) ----------
    A tablet and up, where the quote is pinned: the page's arrows stay in notes, bottom right, in
@@ -674,7 +671,7 @@ ul { list-style: none; }
 
 /* ---------- Thoughts (Figma 525:759, since 2026-10-09) ----------
    Under the context: the approved thoughts, titled "Thoughts/", oldest first — each a name (or
-   "A fellow human") with its words indented as the keeper's name is — then "Add thoughts +" (the
+   "A fellow human"), followed by a colon (Bill, 2026-12-19), with its words indented as the keeper's name is — then "Add thoughts +" (the
    form's "In original language +", in the palette's colour). Pressed, it gives way to a box for
    the words (the form's field, on the dark ground as the annotation sheet's: white at 10%, white
    text) with a × to close it; once there are words, the name field and the "Add thoughts" button

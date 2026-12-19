@@ -1503,36 +1503,14 @@
     if (!list.length) return '';
     return `<div class="n-related"><p>Related/</p>${list.map((r) => `<div class="n-rel"><p><span class="n-rel-no" role="link" tabindex="0" data-related="${r.id}">No. ${r.id}</span></p><div class="n-indent n-indent--kept"><p class="n-rel-q">“${nativeRuns(esc(noOrphans(r.text.replace(/\s*\n\s*/g, ' '))))}”</p></div></div>`).join('')}</div>`;
   }
-  // Notes to notes: what is on the sheet fades out (RELATED_OUT_MS), the sheet takes the other
-  // quote — its own palette, the notes back at their top — and fades in (css .notes.is-leaving /
-  // .is-entering, 0.4s). The deck moves to that quote too, so Close lands on it. A quote the
-  // menu's category has left out of the deck is put in after the current one.
-  const RELATED_OUT_MS = 200, RELATED_IN_MS = 400;
-  let relatedTimer = 0;
+  // Notes to notes (Bill, 2026-12-19): the same change as the arrows' — the old parts shrink and
+  // blur away, the other quote's grow in from in front, the colour going straight (notesGo), at
+  // every width (a phone's slide up is for "Next"). The deck moves to that quote too, so Close
+  // lands on it. A quote the menu's category has left out of the deck is put in after the current one.
   function toRelated(id) {
     const q = state.all.find((x) => x.id === id);
-    if (!q || q === current() || modeBusy || langBusy || state.animating || state.mode !== 'notes') return;
-    const swap = () => {
-      let i = state.list.indexOf(q);
-      if (i < 0) { i = state.idx + 1; state.list.splice(i, 0, q); }
-      state.idx = i;
-      state.original = false;
-      closeOverlays({ instant: true });
-      renderDeck();
-      applyMode('notes');
-    };
-    if (reduceMotion.matches) return swap();
-    modeBusy = true; // Close waits for the swap
-    clearTimeout(relatedTimer);
-    notes.classList.remove('is-entering');
-    notes.classList.add('is-leaving');
-    setTimeout(() => {
-      swap();
-      notes.classList.remove('is-leaving');
-      notes.classList.add('is-entering');
-      modeBusy = false;
-      relatedTimer = setTimeout(() => notes.classList.remove('is-entering'), RELATED_IN_MS + 50);
-    }, RELATED_OUT_MS);
+    if (!q || q === current()) return;
+    notesGo(1, null, q);
   }
 
   /* ---------- Notes: on to the next quote's notes, or back (since 2026-11-24; Bill) ----------
@@ -1583,13 +1561,16 @@
     app.querySelectorAll(':scope > .notes-tint').forEach((el) => el.remove());
     notes.classList.remove('is-tinting');
   }
-  function notesGo(dir, btn) {
-    if (state.mode !== 'notes' || modeBusy || langBusy || state.animating || state.list.length < 2) return;
+  // `target`: a quote to go to instead of the next or previous one (a Related link: toRelated).
+  function notesGo(dir, btn, target) {
+    if (state.mode !== 'notes' || modeBusy || langBusy || state.animating || (!target && state.list.length < 2)) return;
     if (!$('annOverlay').hidden || !$('videoOverlay').hidden || !$('menu').hidden) return;
     clearQuoteSelection();
-    const i = mod(state.idx + dir, state.list.length), q = state.list[i];
+    let i = target ? state.list.indexOf(target) : mod(state.idx + dir, state.list.length);
+    const q = target || state.list[i];
     const theme = pickTheme(q);
     const swap = () => {
+      if (i < 0) { i = state.idx + 1; state.list.splice(i, 0, q); }
       state.idx = i;
       state.original = false;
       themeNext = theme;
@@ -1632,7 +1613,7 @@
     const leavingCopy = () => {
       const ghost = notes.cloneNode(true);
       ghost.removeAttribute('id');
-      ghost.classList.remove('is-entering', 'is-leaving', 'is-scrolling');
+      ghost.classList.remove('is-scrolling');
       ghost.classList.add('notes-ghost');
       ghost.setAttribute('aria-hidden', 'true');
       ghost.inert = true;
@@ -1640,7 +1621,7 @@
       ghost.scrollTop = notes.scrollTop;
       return ghost;
     };
-    if (mqMobile.matches) { // a phone: the page scrolls on, up into the next quote's notes
+    if (mqMobile.matches && !target) { // a phone: the page scrolls on, up into the next quote's notes
       modeBusy = true; // Close waits for the change
       const h = notes.clientHeight, timing = { duration: NAV_SLIDE_MS, easing, fill: 'both' };
       const ghost = leavingCopy();
@@ -1738,7 +1719,7 @@
   function thoughtsHTML(q) {
     const list = (Array.isArray(q.thoughts) ? q.thoughts : []).filter((t) => t && t.text).slice().sort((a, b) => ((a.submittedAt || '') > (b.submittedAt || '') ? 1 : -1));
     if (!list.length) return '';
-    return `<div class="n-thoughts"><p>Thoughts/</p>${list.map((t) => `<div class="n-thought"><p>${t.name ? nativeRuns(esc(t.name)) : 'A fellow human'}</p><div class="n-indent n-indent--kept">${paragraphs(t.text)}</div></div>`).join('')}</div>`;
+    return `<div class="n-thoughts"><p>Thoughts/</p>${list.map((t) => `<div class="n-thought"><p>${t.name ? nativeRuns(esc(t.name)) : 'A fellow human'}:</p><div class="n-indent n-indent--kept">${paragraphs(t.text)}</div></div>`).join('')}</div>`;
   }
   const THANKS = '(Thanks for sharing your thoughts! We’ll take it from here.)';
   function addThoughtsHTML(q) {
