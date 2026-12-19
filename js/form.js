@@ -1555,6 +1555,7 @@
   const roomEl = (sc, make) => { let el = sc.querySelector(':scope > .kb-room'); if (!el && make) { el = document.createElement('div'); el.className = 'kb-room'; el.setAttribute('aria-hidden', 'true'); sc.appendChild(el); } return el; };
   const setRoom = (sc, px) => { const el = roomEl(sc, px > 0); if (el) el.style.height = px > 0 ? `${px}px` : '0px'; };
   const KEYBOARD_GAP = 20, KEYBOARD_TOP = 80, KEYBOARD_MIN = 100; // a visible area shorter than the window by this much = the keyboard is up
+  const safeTop = () => { const p = document.createElement('div'); p.style.cssText = 'position:absolute;visibility:hidden;height:var(--safe-t)'; document.body.appendChild(p); const h = p.offsetHeight; p.remove(); return h; }; // the status bar's height from the home screen (tokens.css --safe-t; 0 in a browser): the chrome sits that much lower
   const scrollerOf = (el) => { for (el = el.parentElement; el && el !== document.body; el = el.parentElement) { if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return el; } return null; };
   let keyboardRoom = null; // the scroller given room, while the keyboard is up
   const keyboardHeight = () => { const vv = window.visualViewport; const h = vv ? window.innerHeight - vv.height : 0; return h >= KEYBOARD_MIN ? h : 0; };
@@ -1565,7 +1566,7 @@
     const kb = keyboardHeight();
     if (keyboardRoom && keyboardRoom !== sc) { setRoom(keyboardRoom, 0); keyboardRoom = null; }
     if (kb) { setRoom(sc, kb); keyboardRoom = sc; } else if (keyboardRoom) { setRoom(keyboardRoom, 0); keyboardRoom = null; }
-    const vv = window.visualViewport, top = (vv ? vv.offsetTop : 0) + KEYBOARD_TOP, bottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - KEYBOARD_GAP;
+    const vv = window.visualViewport, top = (vv ? vv.offsetTop : 0) + KEYBOARD_TOP + safeTop(), bottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - KEYBOARD_GAP;
     const r = field.getBoundingClientRect();
     let by = 0;
     if (r.bottom > bottom) by = r.bottom - bottom;

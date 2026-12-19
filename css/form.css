@@ -332,25 +332,26 @@ textarea.field::-webkit-scrollbar { display: none; }
    same gradient, so it is strongest at the edge and gone where the fade ends. */
 .guard {
   position: absolute; left: 0; right: 0; z-index: 15; pointer-events: none;
-  height: var(--guard-h);
   --guard-h: calc(80 * var(--u));
   --guard-bg: var(--paper);
-  background: linear-gradient(to bottom, var(--guard-bg) 0%, color-mix(in srgb, var(--guard-bg) 60%, transparent) 40%, transparent 100%);
+  --guard-safe: 0px; /* the home screen's room (tokens.css): solid, then the fade as before */
+  height: calc(var(--guard-h) + var(--guard-safe));
+  background: linear-gradient(to bottom, var(--guard-bg) var(--guard-safe), color-mix(in srgb, var(--guard-bg) 60%, transparent) calc(var(--guard-safe) + 0.4 * var(--guard-h)), transparent 100%);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 25%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 25%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black calc(var(--guard-safe) + 0.25 * var(--guard-h)), transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black calc(var(--guard-safe) + 0.25 * var(--guard-h)), transparent 100%);
 }
-.guard--top { top: 0; }
-.guard--bottom { bottom: 0; rotate: 180deg; }
+.guard--top { top: 0; --guard-safe: var(--safe-t); }
+.guard--bottom { bottom: 0; rotate: 180deg; --guard-safe: var(--safe-b); }
 .ann-sheet .guard { --guard-bg: var(--sheet); }
 
 /* ---------- Chrome ---------- */
 
-.home { top: var(--mark-top); left: var(--mark-top); display: block; } /* same spot as the archive's menu button: no hop between pages */
+.home { top: calc(var(--mark-top) + var(--safe-t)); left: var(--mark-top); display: block; } /* same spot as the archive's menu button: no hop between pages */
 /* Pager (Figma 299:1111): current step · a 40px 1px track (25% ink) whose fill grows with the step ·
    total. Each number sits in its own box, one line tall, so the current one can count up: the
    old digit rolls up out of the box while the next, already in place below, rolls up (js/form.js → setPage). */
 .count {
-  left: var(--m); bottom: 20px; padding-bottom: var(--link-gap); /* the archive's "Add words" link has this gap under its text: same baseline across pages */
+  left: var(--m); bottom: calc(20px + var(--safe-b)); padding-bottom: var(--link-gap); /* the archive's "Add words" link has this gap under its text: same baseline across pages */
   display: flex; align-items: center; gap: calc(8 * var(--u));
   white-space: nowrap;
   font-feature-settings: var(--numeral-features); /* lining, tabular: a counter, not running text */
@@ -422,7 +423,7 @@ textarea.field::-webkit-scrollbar { display: none; }
 .ann-scroll::-webkit-scrollbar { display: none; }
 .ann-sheet .btn { color: var(--white); }
 @media (hover: hover) { .ann-sheet .btn:not(:disabled):hover { --bd: var(--white); --ring: var(--white); } }
-.ann-cancel { top: calc(20px - var(--cap-offset)); left: var(--m); } /* caps where the mark's top edge is */
+.ann-cancel { top: calc(20px - var(--cap-offset) + var(--safe-t)); left: var(--m); } /* caps where the mark's top edge is */
 .ann-quote { padding-left: var(--gap-40); }
 /* The quote in its original language (js/form.js → renderQuote): as typed in the field — each
    script's Noto at the archive's scale — read right to left for Arabic and Hebrew. */
@@ -457,14 +458,14 @@ textarea.field::-webkit-scrollbar { display: none; }
    60px below it (the button's top there; without one, the first line's capitals) — 300 wide or
    what the room left of the column allows; it fades down in. */
 .ann-ref {
-  position: absolute; z-index: 18; left: var(--m); top: 98px;
+  position: absolute; z-index: 18; left: var(--m); top: calc(98px + var(--safe-t));
   width: min(300px, calc(var(--col3) - var(--m) - 40px));
   display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
   opacity: 0; translate: 0 -12px; visibility: hidden; pointer-events: none;
   --ref-ms: 500ms;
   transition: opacity var(--ref-ms) var(--ease), translate var(--ref-ms) var(--ease), visibility 0s var(--ref-ms);
 }
-.ann-ref:has(> .ann-lang[hidden]) { top: calc(98px - var(--cap-offset)); }
+.ann-ref:has(> .ann-lang[hidden]) { top: calc(98px - var(--cap-offset) + var(--safe-t)); }
 .ann-ref .ann-lang { position: relative; left: auto; top: auto; flex-shrink: 0; --lang-to-x: 0px; } /* above the words: it slips straight down towards them and back up (Bill, 2026-10-09; top left, it goes diagonally) */
 .ann-ref-quote { padding-left: 0; width: 100%; }
 .ann-sheet.is-ref .ann-ref { opacity: 1; translate: 0 0; visibility: visible; pointer-events: auto; transition: opacity var(--ref-ms) var(--ease), translate var(--ref-ms) var(--ease); }
@@ -476,7 +477,7 @@ textarea.field::-webkit-scrollbar { display: none; }
    button turns to × (it, or a click anywhere else, closes it). */
 @media (max-width: 1023px) {
   .ann-ref-btn {
-    display: grid; place-items: center; top: 20px; right: var(--m); width: 24px; height: 24px;
+    display: grid; place-items: center; top: calc(20px + var(--safe-t)); right: var(--m); width: 24px; height: 24px;
     border: var(--hairline) solid rgba(255, 255, 255, 0.5); color: var(--white);
     background: color-mix(in srgb, var(--sheet) 10%, transparent); -webkit-backdrop-filter: blur(25px); backdrop-filter: blur(25px); /* the sheet's navy at 10% over a blur, as the video thumbnail's play box (Bill, 2026-10-09): rows scrolling under it go soft */
     opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease), visibility 0s 0.3s, border-color 0.15s var(--ease), background-color 0.15s var(--ease);
@@ -488,19 +489,19 @@ textarea.field::-webkit-scrollbar { display: none; }
   .ann-sheet.is-ref-open .ann-ref-btn .icon { --src: url(../assets/icons/x-12.svg); width: 12px; height: 12px; }
   .ann-ref {
     left: 0; right: 0; top: 0; width: auto;
-    padding: 98px var(--m) calc(60px + 80px);
+    padding: calc(98px + var(--safe-t)) var(--m) calc(60px + 80px);
     background: var(--sheet);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 80px), transparent); mask-image: linear-gradient(to bottom, black calc(100% - 80px), transparent);
   }
-  .ann-ref:has(> .ann-lang[hidden]) { top: 0; padding-top: calc(98px - var(--cap-offset)); }
+  .ann-ref:has(> .ann-lang[hidden]) { top: 0; padding-top: calc(98px - var(--cap-offset) + var(--safe-t)); }
   .ann-ref-quote { max-width: 300px; }
   /* Opening, the top bar grows down from its own 64px to hold the words — cropped from the bottom
      edge, as the sheet itself drops in (--ease-drop) — and the words fade in as it comes; closing,
      it folds back up. */
   .ann-ref, .ann-sheet.is-ref .ann-ref {
     opacity: 1; translate: none; visibility: hidden; pointer-events: none;
-    clip-path: inset(0 0 calc(100% - 64px) 0);
+    clip-path: inset(0 0 calc(100% - 64px - var(--safe-t)) 0);
     transition: clip-path var(--ref-ms) var(--ease-drop, var(--ease)), visibility 0s var(--ref-ms);
   }
   .ann-ref > * { opacity: 0; translate: 0 -8px; transition: opacity 0.2s var(--ease), translate 0.2s var(--ease); }
@@ -664,9 +665,9 @@ html.is-from-menu .form.is-arriving .home { opacity: 1; animation: fade-in var(-
   .cat-box, .cat-box .icon-check { width: 13px; height: 13px; } /* a 13px box on a phone (12 is Figma's desktop size) */
   .cat-box { top: 8px; right: 8px; } /* 8px in from the row's corner on a phone (12 elsewhere) */
   .cat-blurb { max-width: none; } /* a phone's rows are narrow: the description takes the whole row, so every one fits in two lines */
-  .content { width: auto; margin-left: var(--m); margin-right: var(--m); padding-top: calc(60px + 2 * var(--dy)); padding-bottom: 96px; }
+  .content { width: auto; margin-left: var(--m); margin-right: var(--m); padding-top: calc(60px + 2 * var(--dy) + var(--safe-t)); padding-bottom: calc(96px + var(--safe-b)); }
   .ann-lang { left: 0; top: -36px; --lang-to-x: 0px; } /* above "Words you entered:"; it slips straight down towards the words */
-  .ann-scroll .content:has(.ann-head .ann-lang:not([hidden])) { padding-top: calc(60px + 40px); }
+  .ann-scroll .content:has(.ann-head .ann-lang:not([hidden])) { padding-top: calc(60px + 40px + var(--safe-t)); }
   .req { right: auto; left: 0; --req-gap: 12px; } /* on a phone the asterisk sits above the question, flush with its left edge, 12px over its capitals (Bill, 2026-10-07; 6 was tried first) */
 }
 

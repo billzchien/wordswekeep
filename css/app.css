@@ -109,22 +109,22 @@ ul { list-style: none; }
 .chrome { position: absolute; z-index: 20; }
 .menu-btn .sym { width: var(--mark); height: var(--mark); }
 .menu-btn.is-static::before { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: url(https://fonts.wordswekeep.org/s/All.svg) center / 100% 100% no-repeat; mask: url(https://fonts.wordswekeep.org/s/All.svg) center / 100% 100% no-repeat; } /* the still logo, until the drawn one is ready (back from the form; symbols' files missing) */
-.menu-btn  { top: var(--mark-top); left: var(--mark-top); } /* the same distance from the top and the left edge */ /* centred on the caps of No. / Notes; same spot as the first category mark in notes mode */
-.number    { top: calc(20px - var(--cap-offset)); left: var(--col2); white-space: nowrap; font-feature-settings: "ss01" 1, "ss07" 1, "lnum" 1, "pnum" 1; } /* caps on the mark's top edge; lining figures, proportional: tabular ones (--numeral-features) set a gap around the 1 of "16" */
+.menu-btn  { top: calc(var(--mark-top) + var(--safe-t)); left: var(--mark-top); } /* the same distance from the top and the left edge */ /* centred on the caps of No. / Notes; same spot as the first category mark in notes mode */
+.number    { top: calc(20px - var(--cap-offset) + var(--safe-t)); left: var(--col2); white-space: nowrap; font-feature-settings: "ss01" 1, "ss07" 1, "lnum" 1, "pnum" 1; } /* caps on the mark's top edge; lining figures, proportional: tabular ones (--numeral-features) set a gap around the 1 of "16" */
 /* The number rolls on a change (js/app.js → setNumber): a box one line high, the old and the next
    number stacked in it. Padding (and the same negative margin) keeps the crop off the digits' sides. */
 .num { display: inline-block; vertical-align: top; height: calc(var(--text-size) * var(--text-leading)); overflow: hidden; padding: 0 2px; margin: 0 -2px; }
 .num-roll { display: block; }
 .num-roll > span { display: block; height: calc(var(--text-size) * var(--text-leading)); }
-.notes-btn { top: calc(20px - var(--cap-offset)); right: var(--m); }
-.add-btn   { left: var(--m); bottom: 20px; }
-.arrows    { right: 16px; bottom: 16px; display: flex; }
+.notes-btn { top: calc(20px - var(--cap-offset) + var(--safe-t)); right: var(--m); }
+.add-btn   { left: var(--m); bottom: calc(20px + var(--safe-b)); }
+.arrows    { right: 16px; bottom: calc(16px + var(--safe-b)); display: flex; }
 /* The music player (Figma 555:563): under No. X, on the line of "Add words"; the whole of it is
    one button. Playing: the pause icon, the track's name rolling through its box with both edges
    faded (js/app.js → marquee). Paused: the play icon, the name still at its start, the right
    edge faded. */
 @property --player-fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.player { left: var(--col2); bottom: 20px; display: flex; align-items: center; gap: 2px; padding-bottom: var(--link-gap); color: var(--fg); }
+.player { left: var(--col2); bottom: calc(20px + var(--safe-b)); display: flex; align-items: center; gap: 2px; padding-bottom: var(--link-gap); color: var(--fg); }
 .player[hidden] { display: none; }
 .player-icon { --src: url(../assets/icons/player-play.svg); width: 8px; height: 9.238px; margin: 0 5px; translate: 0 calc(2 * var(--u)); } /* centred in an 18px box, then lowered onto the middle of the name's lowercase letters (x-height; measured 2px below the line's centre, Bill 2026-10-12) */
 .player.is-on .player-icon { --src: url(../assets/icons/player-pause.svg); }
@@ -163,7 +163,7 @@ ul { list-style: none; }
 .arrow-crop { display: block; width: 12px; height: 12px; overflow: hidden; }
 
 @media (max-width: 1023px) {
-  .arrows { right: 12px; bottom: 12px; } /* same row as desktop; bigger touch targets, overlapping so the glyphs keep their spacing */
+  .arrows { right: 12px; bottom: calc(12px + var(--safe-b)); } /* same row as desktop; bigger touch targets, overlapping so the glyphs keep their spacing */
   .arrows button { width: 40px; height: 40px; margin-left: -8px; }
   .arrows button:first-child { margin-left: 0; }
 }
@@ -498,7 +498,7 @@ ul { list-style: none; }
 
 .n-cats {
   position: sticky;
-  top: var(--mark-top); /* the first category mark sits where the menu button was */
+  top: calc(var(--mark-top) + var(--safe-t)); /* the first category mark sits where the menu button was */
   height: 0;
   margin-left: var(--mark-top);
   z-index: 3;
@@ -557,7 +557,7 @@ ul { list-style: none; }
 }
 
 .n-row { display: block; }
-.n-from { position: absolute; top: calc(20px - var(--cap-offset)); left: var(--col3); } /* its capitals on the top line, with Close and the category's name (it sat at 22px: 8 too low) */
+.n-from { position: absolute; top: calc(20px - var(--cap-offset) + var(--safe-t)); left: var(--col3); } /* its capitals on the top line, with Close and the category's name (it sat at 22px: 8 too low) */
 
 .notes .q-wrap {
   position: absolute;
@@ -659,7 +659,7 @@ ul { list-style: none; }
    copy rides on it, as the arrows' does. */
 .n-next { display: none; }
 @media (max-width: 599px) {
-  .n-next { display: inline-block; right: var(--m); bottom: 20px; color: var(--fg); opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease); }
+  .n-next { display: inline-block; right: var(--m); bottom: calc(20px + var(--safe-b)); color: var(--fg); opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease); }
   .app[data-mode="notes"].is-at-end:not(.is-dim) > .n-next { opacity: 1; pointer-events: auto; }
   .app.is-revealing > .n-next, .app:not([data-mode="notes"]) > .n-next { visibility: hidden; transition: none; }
   .notes > .n-next { opacity: 1; z-index: 4; } /* the copy on the sheet */
@@ -808,11 +808,11 @@ ul { list-style: none; }
 
 @media (max-width: 599px) {
   /* Mobile: everything flows and scrolls together under a fading top bar. */
-  .n-cats { position: absolute; top: var(--mark-top); }
+  .n-cats { position: absolute; top: calc(var(--mark-top) + var(--safe-t)); }
   .n-cats li { gap: calc(var(--m) + 2.667em - var(--mark-top) - var(--mark)); } /* the category names start where the indented names below do (.n-indent--from) */
   /* 124: "Words from" 31.4 under three categories' symbols. A fourth and a fifth push it down a row
      each (a symbol and its 4px), so that gap stays (Bill, 2026-10-12; js/app.js sets --n-cats). */
-  .n-pin { position: static; height: auto; padding: calc(124px + max(0, var(--n-cats, 1) - 3) * (var(--mark) + 4 * var(--u))) var(--m) 0; filter: none !important; }
+  .n-pin { position: static; height: auto; padding: calc(124px + var(--safe-t) + max(0, var(--n-cats, 1) - 3) * (var(--mark) + 4 * var(--u))) var(--m) 0; filter: none !important; }
   .n-pin { opacity: 1 !important; } /* nothing scrolls over it here: no fading */
   .app.is-dim .n-pin { filter: blur(25px) !important; }
   .n-from { position: static; }
@@ -830,10 +830,10 @@ ul { list-style: none; }
     display: block;
     position: absolute; /* a child of .app, so not fixed (see .app) and not inside the scrolling notes */
     top: 0; left: 0; right: 0;
-    height: 58px;
+    height: calc(58px + var(--safe-t));
     z-index: 15; /* over the notes (10), under the Close link (20) */
     pointer-events: none;
-    background: linear-gradient(to bottom, var(--bg) 30%, transparent);
+    background: linear-gradient(to bottom, var(--bg) calc(17.4px + var(--safe-t)), transparent); /* solid for 30% of the 58, lower by the home screen's room */
     opacity: 0; /* off at the top of the page, so it never veils the category label */
     transition: opacity 0.2s var(--ease);
   }
@@ -916,15 +916,15 @@ ul { list-style: none; }
   --lh: calc(var(--text-size) * var(--text-leading));
   --menu-sym: calc(200 * var(--u));                 /* the symbol's box */
   --row: max(48px, 8.9vh);                          /* from one name to the next: 74 in an 832 window */
-  --list-top: max(80px, calc((100vh - 5 * var(--row) - var(--lh)) / 2)); /* the first name's top: the block (six names, the description beside them) centred in the window, clear of Back on a short one */
+  --list-top: max(calc(80px + var(--safe-t)), calc((100vh - 5 * var(--row) - var(--lh)) / 2)); /* the first name's top: the block (six names, the description beside them) centred in the window, clear of Back on a short one */
   --list-left: calc(var(--m) + var(--menu-sym) + 80 * var(--u));
   --desc-left: var(--col4);
 }
-.menu-back { position: absolute; top: calc(20px - var(--cap-offset)); left: var(--m); }
+.menu-back { position: absolute; top: calc(20px - var(--cap-offset) + var(--safe-t)); left: var(--m); }
 /* The bottom row (Bill, 2026-10-18): "Add words" stays where it is, lifted over the menu while it
    is open (.is-menu-open, js/app.js → openMenu), and "Privacy" fades in at the right with Back.
    On a phone the two are the list's last row instead (.menu-foot, below). */
-.menu-privacy { position: absolute; right: var(--m); bottom: 20px; }
+.menu-privacy { position: absolute; right: var(--m); bottom: calc(20px + var(--safe-b)); }
 .menu-foot, .cat-rule { display: none; }
 @media (min-width: 600px) { .app.is-menu-open .add-btn { z-index: 41; } }
 
@@ -978,7 +978,7 @@ ul { list-style: none; }
 .menu-apply {
   display: none;
   position: absolute;
-  left: var(--m); right: var(--m); bottom: 20px;
+  left: var(--m); right: var(--m); bottom: calc(20px + var(--safe-b));
   height: 40px;
   background: var(--ink);
   color: var(--white);
@@ -1013,13 +1013,13 @@ ul { list-style: none; }
     --rule: #b2b2b2;
     --menu-sym: clamp(96px, 18.8vh, 160px);   /* 160 in an 852 window */
     --row: clamp(48px, 5vh, 66px);            /* 5% of the window, at least 48 (Bill, 2026-10-19; it was 7.75%, at least 50, then at least 44 — too small): 48 on phones up to 960 tall */
-    --list-top: calc(20px + var(--menu-sym) + min(40px, 4.7vh));
+    --list-top: calc(20px + var(--safe-t) + var(--menu-sym) + min(40px, 4.7vh));
   }
   /* Only the list scrolls, under a top bar that holds Back and fades the rows out (as the notes'
      .n-topfade does); the symbol stays put over both. */
   .cat-list {
     top: 0; bottom: 0; left: 0; right: 0;
-    padding: calc(var(--list-top) - (var(--row) - var(--lh)) / 2) var(--m) 20px;
+    padding: calc(var(--list-top) - (var(--row) - var(--lh)) / 2) var(--m) calc(20px + var(--safe-b));
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
@@ -1029,13 +1029,13 @@ ul { list-style: none; }
     content: "";
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 58px;
+    height: calc(58px + var(--safe-t));
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(to bottom, var(--paper) 30%, transparent);
+    background: linear-gradient(to bottom, var(--paper) calc(17.4px + var(--safe-t)), transparent); /* (as .n-topfade) */
   }
   .menu-back, .menu-sym { z-index: 2; }
-  .menu-sym { left: auto; right: var(--m); top: 20px; translate: none; }
+  .menu-sym { left: auto; right: var(--m); top: calc(20px + var(--safe-t)); translate: none; }
   /* "Add words" and "Privacy" (Bill, 2026-10-18): the list's 7th row, under a rule below Romance.
      A long list (the description open, a short window): it comes after Romance and scrolls with
      the list. A short one: it stays at the foot of the window, 20 up as "Add words" sits on the

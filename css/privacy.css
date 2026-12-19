@@ -21,7 +21,7 @@ html.pv-page::-webkit-scrollbar { display: none; }
 
 /* The symbol: top left on the margin, fixed while the text scrolls past it (desktop, tablet —
    the text is two columns to its right); a click goes back to the collection. */
-.pv-home { position: fixed; z-index: 2; left: var(--m); top: var(--m); width: var(--sym); height: var(--sym); }
+.pv-home { position: fixed; z-index: 2; left: var(--m); top: calc(var(--m) + var(--safe-t)); width: var(--sym); height: var(--sym); }
 .pv-home .sym { width: 100%; height: 100%; }
 .pv-home.is-static { background: currentColor; -webkit-mask: url(https://fonts.wordswekeep.org/s/All.svg) center / 100% 100% no-repeat; mask: url(https://fonts.wordswekeep.org/s/All.svg) center / 100% 100% no-repeat; } /* the symbols' files did not load: the still image */
 
@@ -29,7 +29,7 @@ html.pv-page::-webkit-scrollbar { display: none; }
   margin-left: var(--col3);
   width: 26.667em; /* 400 / 15, as the notes */
   max-width: calc(100vw - var(--col3) - var(--m));
-  padding-top: calc(var(--m) + var(--sym)); /* the text starts level with the symbol's foot */
+  padding-top: calc(var(--m) + var(--sym) + var(--safe-t)); /* the text starts level with the symbol's foot */
   padding-bottom: 160px;
   animation: fade-in var(--chrome-in) var(--ease) both; /* the words fade in as the page opens, while the symbol draws in (Bill, 2026-10-18); reduced motion: there at once (app.css) */
 }
@@ -52,6 +52,6 @@ html.pv-page::-webkit-scrollbar { display: none; }
 @media (max-width: 599px) {
   .pv-page body { --sym: clamp(96px, 18.8vh, 160px); }
   .pv-home { position: absolute; }
-  .pv-col { margin: 0 var(--m); padding-top: calc(var(--m) + var(--sym) + 12em); padding-bottom: 120px; } /* the title is under the symbol here, not beside it: 12em below it (Bill, 2026-10-10) */
+  .pv-col { margin: 0 var(--m); padding-top: calc(var(--m) + var(--sym) + 12em + var(--safe-t)); padding-bottom: calc(120px + var(--safe-b)); } /* the title is under the symbol here, not beside it: 12em below it (Bill, 2026-10-10) */
   .pv-col > * { max-width: 320px; }
 }

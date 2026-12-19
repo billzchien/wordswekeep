@@ -7,6 +7,13 @@
    every page of the site does (Bill, 2026-10-10: "so I don't need to tell you again"). */
 html { -webkit-tap-highlight-color: transparent; }
 
+/* Opened from an iPhone or iPad home screen ("Add to Home Screen" as a web app; the class is set in each
+   page's <head>): iOS keeps its status bar over the page's top edge and blurs what sits just
+   under it, and the bottom row sat in the rounded corners, by the home bar. iOS reports no safe
+   areas there (env() is 0, measured on iOS 26 — Bill, 2026-12-18), so the room is fixed; should
+   iOS ever report more, env() wins. */
+:root.is-app { --safe-t: max(env(safe-area-inset-top, 0px), 24px); --safe-b: max(env(safe-area-inset-bottom, 0px), 20px); }
+
 :root {
   /* ---------- Color: base ---------- */
   --paper: #E6E6E6;   /* main + menu background */
@@ -95,6 +102,12 @@ html { -webkit-tap-highlight-color: transparent; }
   /* The mark's top so that its centre sits on the centre of the capitals whose line is at 20px;
      also its left offset, so it is the same distance from both edges. */
   --mark-top: calc(20px + var(--cap-height) / 2 - var(--mark) / 2);
+
+  /* Extra room at the top and bottom edges, only when the site runs from the home screen
+     (html.is-app, at the top of this file). Everything anchored to the top or bottom edge adds these; in a
+     browser tab they are 0 and nothing moves (Bill, 2026-12-18). */
+  --safe-t: 0px;
+  --safe-b: 0px;
 
   --hairline: 0.5px;
   --link-gap: 2px;   /* space between a link's text box and its underline */
