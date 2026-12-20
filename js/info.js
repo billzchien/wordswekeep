@@ -1,6 +1,7 @@
-/* Words We Keep — the privacy page (privacy.html). The All symbol draws in (as the 404 and the
-   form's thank-you), the links answer as everywhere on the site, and the wheel scrolls the page
-   on the same eased glide as the notes (js/app.js → "Notes: smooth (eased) wheel scrolling"). */
+/* Words We Keep — the Info page (info.html: FAQ and Privacy; it was the privacy page until
+   2026-12-20). The All symbol draws in (as the 404 and the form's thank-you), the links answer as
+   everywhere on the site, the tabs swap what is shown, and the wheel scrolls the page on the same
+   eased glide as the notes (js/app.js → "Notes: smooth (eased) wheel scrolling"). */
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- Links: buttons and spans with a data-href, not <a href> (js/app.js → follow) ---------- */
@@ -15,6 +16,42 @@ document.addEventListener('auxclick', (e) => { const el = e.target.closest('[dat
 document.addEventListener('keydown', (e) => { // a span with role="link" answers Enter like a link
   if (e.key === 'Enter' && e.target.matches && e.target.matches('span[data-href]')) follow(e.target, e);
 });
+
+/* ---------- The tabs: FAQ (/info) and Privacy (/info#privacy) ----------
+   A tab shows its words from the top of the page, fading in as the page's do; the address follows
+   (replaced, not added: Back leaves the page), so a reload or a shared link opens the same tab.
+   ← / → move between the tabs when one has the focus. */
+const tabs = [...document.querySelectorAll('.pv-tab')];
+const panelOf = (tab) => document.getElementById(tab.getAttribute('aria-controls'));
+function showTab(tab, { animate = true, focus = false } = {}) {
+  tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    panelOf(t).hidden = !on;
+  });
+  document.documentElement.classList.remove('is-tab-privacy'); // (the first paint's guess, from the head: the panels' hidden takes over)
+  if (focus) tab.focus();
+  if (!animate) return;
+  history.replaceState(null, '', tab.id === 'tabPrivacy' ? '#privacy' : location.pathname + location.search);
+  cancelAnimationFrame(glide.raf); glide.raf = 0;
+  window.scrollTo(0, 0);
+  if (!reduceMotion.matches) panelOf(tab).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' });
+}
+tabs.forEach((t) => t.addEventListener('click', () => { if (t.getAttribute('aria-selected') !== 'true') showTab(t); }));
+document.querySelector('.pv-tabs').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault();
+  showTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length], { focus: true });
+});
+showTab(location.hash === '#privacy' ? tabs[1] : tabs[0], { animate: false });
+window.addEventListener('hashchange', () => showTab(location.hash === '#privacy' ? tabs[1] : tabs[0], { animate: false }));
+
+/* The band behind the tabs, once the page has scrolled (css/info.css → .pv-fade). */
+const syncScrolled = () => document.documentElement.classList.toggle('is-scrolled', (document.scrollingElement || document.documentElement).scrollTop > 0);
+window.addEventListener('scroll', syncScrolled, { passive: true });
+syncScrolled();
 
 /* ---------- No word alone on the last line (Bill, 2026-10-18; as js/app.js → noOrphans) ----------
    In every paragraph and list item the last two words are tied (a no-break space in the last text

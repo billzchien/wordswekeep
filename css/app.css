@@ -590,7 +590,7 @@ ul { list-style: none; }
 .q-sel { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .q-sel > i { position: absolute; background: var(--fg); }
 
-/* Annotated words (and the link in a menu description, the privacy page's email address — Bill,
+/* Annotated words (and the link in a menu description, the Info page's email addresses — Bill,
    2026-10-10; the form's "Need an idea", 2026-10-22): hairline dashed underline. */
 .ann,
 .cat-desc [data-href],
@@ -660,6 +660,22 @@ ul { list-style: none; }
   .app[data-mode="notes"].is-at-end:not(.is-dim) > .n-next { opacity: 1; pointer-events: auto; }
   .app.is-revealing > .n-next, .app:not([data-mode="notes"]) > .n-next { visibility: hidden; transition: none; }
   .notes > .n-next { opacity: 1; z-index: 4; } /* the copy on the sheet */
+}
+/* "Share" (since 2026-12-20; js/app.js → shareQuote): bottom left in notes, where "Add words" is on
+   the page, set as Close. Tablet and up it is there with the arrows; a phone, as "Next": stays put,
+   only once the notes have been read to their end. A copy rides the sheet as it drops in or away. */
+.n-share { display: none; left: var(--m); bottom: calc(20px + var(--safe-b)); color: var(--fg); transition: opacity 0.4s var(--ease); }
+.notes > .n-share { display: inline-block; z-index: 4; } /* the copy on the sheet */
+@media (min-width: 600px) {
+  .app[data-mode="notes"]:not(.is-revealing) > .n-share { display: inline-block; }
+  .app.is-dim > .n-share { opacity: 0; pointer-events: none; }
+  .app.is-into-thoughts > .n-share { animation: fade-in var(--chrome-in) var(--ease) both; }
+}
+@media (max-width: 599px) {
+  .n-share { display: inline-block; opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease); }
+  .app[data-mode="notes"].is-at-end:not(.is-dim) > .n-share { opacity: 1; pointer-events: auto; }
+  .app.is-revealing > .n-share, .app:not([data-mode="notes"]) > .n-share { visibility: hidden; transition: none; }
+  .notes > .n-share { opacity: 1; }
 }
 /* What was on the sheet, leaving on a copy of it (js → notesGo): no colour of its own, the sheet's shows through. */
 .notes-ghost { background: transparent; pointer-events: none; }
@@ -766,9 +782,10 @@ ul { list-style: none; }
 .thumb-play--sm .icon { --src: url(../assets/icons/video-play.svg); width: 10.34px; height: 11.94px; color: var(--fg); }
 
 /* A word from the page at the foot of the window (the library's toast: css/admin.css). Here it
-   says a video cannot be played; in notes it is black with white text. */
+   says a video cannot be played, or that a quote's link was copied (Share); in notes it is the
+   palette turned over. */
 .app > .toast {
-  position: absolute; z-index: 50; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  position: absolute; z-index: 50; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--safe-b));
   max-width: calc(100% - 2 * var(--m)); padding: calc(8 * var(--u)) calc(20 * var(--u));
   background: var(--white); color: var(--ink); box-shadow: 0 0 20px rgba(0, 0, 0, 0.10);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
@@ -776,7 +793,7 @@ ul { list-style: none; }
   transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
 }
 .app > .toast.is-in { opacity: 1; transform: translate(-50%, 0); }
-.app[data-mode="notes"] > .toast { background: #000; color: #fff; }
+.app[data-mode="notes"] > .toast { background: var(--fg); color: var(--bg); } /* in notes, the palette turned over, as the quote's highlight (Bill, 2026-12-20) */
 
 #nVideoPin .thumb { position: absolute; top: var(--notes-quote-top); left: var(--col6); }
 #nVideoCol { display: none; }

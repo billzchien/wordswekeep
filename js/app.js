@@ -1607,7 +1607,7 @@
       }
       const run = ++tintRun;
       setTimeout(() => { if (run === tintRun) endTint(); }, ms + 30);
-      [$('notesBtn'), $('nNext'), app.querySelector(':scope > .arrows')].forEach((el) => el.animate([{ color: from.fg }, { color: to.fg }], { duration: ms, easing: 'ease-in-out' }));
+      [$('notesBtn'), $('nNext'), $('nShare'), app.querySelector(':scope > .arrows')].forEach((el) => el.animate([{ color: from.fg }, { color: to.fg }], { duration: ms, easing: 'ease-in-out' }));
     };
     // What is on the sheet now leaves on a copy of it (no colour of its own: the sheet's shows through).
     const leavingCopy = () => {
@@ -1674,19 +1674,51 @@
   $('nNext').addEventListener('click', () => notesGo(1));
   // While the sheet drops in or away, the notes' arrows ride on it as a copy (cropped by the same
   // edge as everything on it); the page's own, in ink, are under it. A phone: "Next", if it is there.
+  // "Share" rides with them, bottom left (on a phone, as "Next": only once it is there).
   function arrowsOnSheet() {
     if (mqMobile.matches && !app.classList.contains('is-at-end')) return null;
-    const real = mqMobile.matches ? $('nNext') : app.querySelector(':scope > .arrows'), copy = real.cloneNode(true);
-    if (mqMobile.matches) { copy.removeAttribute('id'); copy.tabIndex = -1; copy.style.right = 'auto'; copy.style.left = `${real.offsetLeft}px`; }
-    copy.classList.add('arrows-ghost');
-    copy.setAttribute('aria-hidden', 'true');
-    copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-    copy.querySelectorAll('button').forEach((el) => { el.tabIndex = -1; });
-    copy.style.bottom = 'auto';
-    copy.style.top = `${notes.scrollTop + real.offsetTop}px`;
-    notes.appendChild(copy);
-    return copy;
+    const copies = [mqMobile.matches ? $('nNext') : app.querySelector(':scope > .arrows'), $('nShare')].map((real) => {
+      const copy = real.cloneNode(true);
+      if (real.tagName === 'BUTTON') { copy.removeAttribute('id'); copy.tabIndex = -1; }
+      if (real === $('nNext')) { copy.style.right = 'auto'; copy.style.left = `${real.offsetLeft}px`; }
+      copy.classList.add('arrows-ghost');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+      copy.querySelectorAll('button').forEach((el) => { el.tabIndex = -1; });
+      copy.style.bottom = 'auto';
+      copy.style.top = `${notes.scrollTop + real.offsetTop}px`;
+      notes.appendChild(copy);
+      return copy;
+    });
+    return { remove: () => copies.forEach((c) => c.remove()) };
   }
+
+  /* ---------- Share (since 2026-12-20; Bill: visitors asked to share a quote) ----------
+     "Share", bottom left in notes, set as Close and "Next" are. Tablet and up it is there with the
+     arrows; on a phone, as "Next", only once the notes have been read to their end (.is-at-end).
+     Pressed: the quote's address is copied — wordswekeep.org/<number>?notes, which 404.html opens
+     straight into that quote's notes, as step 1's link on the form does — and a toast says
+     "Link copied" No share sheet (Bill, 2026-12-20). */
+  // The clipboard: the async API where it is allowed, else the old copy command (an older
+  // Safari, a page not served securely).
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* none */ }
+    ta.remove();
+    return ok;
+  }
+  const SHARE_ORIGIN = 'https://wordswekeep.org';
+  async function shareQuote() {
+    const q = current();
+    if (!q || state.mode !== 'notes' || modeBusy) return;
+    const url = `${SHARE_ORIGIN}/${q.id}?notes`;
+    if (await copyText(url)) toast('Link copied');
+    else toast(url); // (no clipboard at all: the address shown, to copy by hand)
+  }
+  $('nShare').addEventListener('click', shareQuote);
 
   /* Notes' fonts, fetched before Notes is pressed (Bill, 2026-10-10: the best performance at every
      step). Once a quote has settled, its notes' words are laid out out of sight with the notes'
@@ -1731,7 +1763,7 @@
         <div class="fold n-add-more" hidden><div>
           <div class="fw"><input class="field n-add-name" type="text" placeholder="First name or nickname, optional" autocomplete="nickname" maxlength="120" aria-label="First name or nickname, optional"></div>
           <button type="button" class="btn n-add-send"><span class="label">Add thoughts</span></button>
-          <p class="send-note">Thoughts appear here once approved. <span role="link" tabindex="0" data-href="privacy" data-out>How we keep them</span></p>
+          <p class="send-note">Thoughts appear here once approved. <span role="link" tabindex="0" data-href="info#privacy" data-out>How we keep them</span></p>
         </div></div>
       </div></div>
       <p class="n-thanks" hidden>${THANKS}</p>
@@ -3918,7 +3950,7 @@
         <span class="cat-name">${esc(c.name)}</span><span class="icon cat-ind"></span></button>${c === CATEGORIES[CATEGORIES.length - 1] ? '<span class="cat-rule" aria-hidden="true"></span>' : ''}</li>`; // (cat-rule: the phone's line under Romance, its own element so it fades with the row: Bill, 2026-10-19)
     }).join('')
       // Phone only (css .menu-foot): "Add words" and "Privacy" as the list's last row (Bill, 2026-10-18).
-      + '<li class="menu-foot"><button class="link" id="menuAdd" role="link" data-href="add">Add words</button><button class="link" role="link" data-href="privacy" data-out>Privacy</button></li>';
+      + '<li class="menu-foot"><button class="link" id="menuAdd" role="link" data-href="add">Add words</button><button class="link" role="link" data-href="info" data-out>Info</button></li>';
     updateMenuPreview();
   }
 

@@ -1,4 +1,5 @@
-/* Words We Keep — the privacy page (privacy.html, Figma 540:2074). Layout only: type, colour and
+/* Words We Keep — the Info page (info.html: FAQ and Privacy, as tabs; Figma 809:367, the Privacy
+   tab Figma 540:2074; it was the privacy page until 2026-12-20). Layout only: type, colour and
    the grid come from tokens.css and app.css. The text is the notes' column (app.css → .n-col) and
    its rhythm in em, so it follows the live type scale at every width. */
 
@@ -41,17 +42,50 @@ html.pv-page::-webkit-scrollbar { display: none; }
 .pv-indent ul { list-style: disc; padding-left: 1.1em; }
 .pv-sign { margin-top: 4em; }
 
+/* The tabs (Figma 809:367): top, on the text's left edge, 24 apart; the one showing underlined as a
+   link, the other plain — its line draws in on hover. They stay at the top as the page scrolls,
+   over a fade of the page's colour (Bill, 2026-12-20: a fade, not a block): full at the top edge,
+   easing out to nothing 96 down — still nearly full behind the tabs (20–42), so no words read
+   through them (the notes' .n-topfade, full for only 17, let them show here); there once the page
+   has scrolled (.is-scrolled, js/info.js).
+   The symbol stays over the band. All three keep the home-screen app's room (--safe-t). */
+.pv-tabs { position: fixed; z-index: 3; top: calc(20px + var(--safe-t)); left: var(--col3); display: flex; gap: 24px; }
+.pv-tab { cursor: pointer; }
+.pv-tab[aria-selected="false"] { background-size: 0% var(--line); transition: background-size 0.35s var(--ease); }
+@media (hover: hover) { .pv-tab[aria-selected="false"]:hover { animation: none; background-size: 100% var(--line); } }
+@media (min-resolution: 2.5dppx) and (hover: none) { .pv-tab[aria-selected="false"] { border-bottom-color: transparent; } }
+.pv-fade {
+  position: fixed; z-index: 1; top: 0; left: 0; right: 0;
+  --c: var(--bg);
+  height: calc(96px + var(--safe-t));
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    var(--c) var(--safe-t),
+    color-mix(in srgb, var(--c) 96%, transparent) calc(30px + var(--safe-t)),
+    color-mix(in srgb, var(--c) 86%, transparent) calc(44px + var(--safe-t)),
+    color-mix(in srgb, var(--c) 62%, transparent) calc(58px + var(--safe-t)),
+    color-mix(in srgb, var(--c) 32%, transparent) calc(72px + var(--safe-t)),
+    color-mix(in srgb, var(--c) 10%, transparent) calc(86px + var(--safe-t)),
+    transparent 100%); /* eased: the stops follow an ease-in-out, so the fade has no edge */
+  opacity: 0; transition: opacity 0.2s var(--ease);
+}
+html.is-scrolled .pv-fade { opacity: 1; }
+html.is-tab-privacy #panelFaq { display: none; }
+html.is-tab-privacy #panelPrivacy { display: block; }
+.pv-lnum { font-feature-settings: "ss01" 1, "ss07" 1, "dlig" 1, "lnum" 1, "pnum" 1; } /* a number in running text: lining figures (Figma) */
+
 /* Tablet: the notes' column runs to one column short of the right margin. */
 @media (max-width: 1023px) {
   .pv-page body { --sym: clamp(96px, 19.2vw, 160px); }
   .pv-col { width: auto; max-width: none; margin-right: calc(var(--m) + var(--step)); }
 }
 
-/* Phone: the text starts on the margin, under the symbol, so the symbol scrolls away with it;
+/* Phone: the text starts on the margin, under the symbol (top right), so the symbol scrolls away with it;
    the text at most 320 wide, as the notes' body. */
 @media (max-width: 599px) {
   .pv-page body { --sym: clamp(96px, 18.8vh, 160px); }
-  .pv-home { position: absolute; }
+  .pv-home { position: absolute; left: auto; right: var(--m); } /* the symbol on the right; the tabs on the text's edge (Bill, 2026-12-20) */
+  .pv-tabs { left: var(--m); }
   .pv-col { margin: 0 var(--m); padding-top: calc(var(--m) + var(--sym) + 12em + var(--safe-t)); padding-bottom: calc(120px + var(--safe-b)); } /* the title is under the symbol here, not beside it: 12em below it (Bill, 2026-10-10) */
   .pv-col > * { max-width: 320px; }
 }
