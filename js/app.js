@@ -1503,9 +1503,9 @@
     if (!list.length) return '';
     return `<div class="n-related"><p>Related/</p>${list.map((r) => `<div class="n-rel"><p><span class="n-rel-no" role="link" tabindex="0" data-related="${r.id}">No. ${r.id}</span></p><div class="n-indent n-indent--kept"><p class="n-rel-q">“${nativeRuns(esc(noOrphans(r.text.replace(/\s*\n\s*/g, ' '))))}”</p></div></div>`).join('')}</div>`;
   }
-  // Notes to notes (Bill, 2026-12-19): the same change as the arrows' — the old parts shrink and
-  // blur away, the other quote's grow in from in front, the colour going straight (notesGo), at
-  // every width (a phone's slide up is for "Next"). The deck moves to that quote too, so Close
+  // Notes to notes (Bill, 2026-12-19): the same change as the arrows' and "Next" (notesGo) — on a
+  // tablet and up the old parts shrink and blur away, the other quote's grow in from in front; on
+  // a phone the page scrolls on, up into its notes. The colour goes straight. The deck moves to that quote too, so Close
   // lands on it. A quote the menu's category has left out of the deck is put in after the current one.
   function toRelated(id) {
     const q = state.all.find((x) => x.id === id);
@@ -1621,7 +1621,7 @@
       ghost.scrollTop = notes.scrollTop;
       return ghost;
     };
-    if (mqMobile.matches && !target) { // a phone: the page scrolls on, up into the next quote's notes
+    if (mqMobile.matches) { // a phone: the page scrolls on, up into the next quote's notes
       modeBusy = true; // Close waits for the change
       const h = notes.clientHeight, timing = { duration: NAV_SLIDE_MS, easing, fill: 'both' };
       const ghost = leavingCopy();
