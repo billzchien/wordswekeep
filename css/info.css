@@ -43,7 +43,7 @@ html.pv-page::-webkit-scrollbar { display: none; }
 .pv-sign { margin-top: 4em; }
 
 /* The tabs (Figma 809:367): top, on the text's left edge, 24 apart; the one showing underlined as a
-   link, the other plain — its line draws in on hover. They stay at the top as the page scrolls,
+   link, the other plain (the lines' motion: below). They stay at the top as the page scrolls,
    over a fade of the page's colour (Bill, 2026-12-20: a fade, not a block): full at the top edge,
    easing out to nothing 96 down — still nearly full behind the tabs (20–42), so no words read
    through them (the notes' .n-topfade, full for only 17, let them show here); there once the page
@@ -51,9 +51,23 @@ html.pv-page::-webkit-scrollbar { display: none; }
    The symbol stays over the band. All three keep the home-screen app's room (--safe-t). */
 .pv-tabs { position: fixed; z-index: 3; top: calc(20px + var(--safe-t)); left: var(--col3); display: flex; gap: 24px; }
 .pv-tab { cursor: pointer; }
-.pv-tab[aria-selected="false"] { background-size: 0% var(--line); transition: background-size 0.35s var(--ease); }
-@media (hover: hover) { .pv-tab[aria-selected="false"]:hover { animation: none; background-size: 100% var(--line); } }
-@media (min-resolution: 2.5dppx) and (hover: none) { .pv-tab[aria-selected="false"] { border-bottom-color: transparent; } }
+/* With a mouse (Bill, 2026-12-20): the tab showing has its line just there — no animation as it is
+   picked (the hover has drawn it already), none on hover. A tab that is not: its line draws in from
+   the left on hover and goes out to the right (left → right), on hover's end or as the other is picked.
+   A touch screen (no hover): the tapped tab's line draws in from the left, the other's goes out to
+   the right — a hairline bar, scaled (an iPhone draws links' lines as borders, which cannot draw in). */
+.pv-tab[aria-selected="true"] { animation: none !important; transition: none; background-position: left bottom; background-size: 100% var(--line); }
+.pv-tab[aria-selected="false"] { background-position: right bottom; background-size: 0% var(--line); transition: background-size 0.35s var(--ease); }
+@media (hover: hover) { .pv-tab[aria-selected="false"]:hover { animation: none; background-position: left bottom; background-size: 100% var(--line); } }
+@media (hover: none) {
+  .pv-tab, .pv-tab[aria-selected] { position: relative; background: none; border-bottom: 0; }
+  .pv-tab::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: calc(0px - var(--hairline));
+    border-bottom: var(--hairline) solid currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform 0.35s var(--ease);
+  }
+  .pv-tab[aria-selected="true"]::after { transform: scaleX(1); transform-origin: left; }
+}
 .pv-fade {
   position: fixed; z-index: 1; top: 0; left: 0; right: 0;
   --c: var(--bg);
