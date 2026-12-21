@@ -36,6 +36,7 @@ html.pv-page::-webkit-scrollbar { display: none; }
 }
 .pv-updated { color: #565656; padding-left: 2em; } /* the form's --placeholder grey (css/form.css); indented as the sections' text (Bill, 2026-10-10) */
 .pv-body { margin-top: 4em; display: flex; flex-direction: column; gap: 2em; } /* 60 under the title, 30 between sections (Figma, at 15) */
+.pv-panel > .pv-body:first-child { margin-top: 0; } /* the FAQ has no title: its first question starts level with the symbol's foot */
 .pv-body section h2 + .pv-indent { margin-top: 0.5em; } /* a heading to its text: 8 at 15 */
 .pv-indent { padding-left: 2em; } /* the notes' indent (app.css → .n-indent--kept) */
 .pv-indent > * + * { margin-top: 1em; } /* between paragraphs, as the notes */

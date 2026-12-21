@@ -8,7 +8,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function follow(el, e) {
   const href = el.dataset.href;
   if (href.startsWith('mailto:')) { location.href = href; return; }
-  if (e && (e.metaKey || e.ctrlKey || e.button === 1)) window.open(href, '_blank', 'noopener');
+  if ('out' in el.dataset || (e && (e.metaKey || e.ctrlKey || e.button === 1))) window.open(href, '_blank', 'noopener'); // data-out: another site's page (the FAQ's how-tos), in a new tab
   else location.href = href;
 }
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-href]'); if (el) follow(el, e); });
