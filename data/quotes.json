@@ -2224,5 +2224,40 @@
     "submittedAt": "2026-12-17T23:28:35.838Z",
     "font": "rondeau",
     "id": 73
+  },
+  {
+    "status": "live",
+    "text": "What though the night may come too soon, we’ve years and years of afternoon!",
+    "originalLanguage": null,
+    "categories": [
+      "perspective",
+      "romance"
+    ],
+    "author": {
+      "kind": "person",
+      "name": "W. S. Gilbert & Arthur Sullivan",
+      "nativeName": null,
+      "country": "GB",
+      "origin": null
+    },
+    "source": {
+      "title": "The Mikado; or, The Town of Titipu",
+      "year": 1885,
+      "kind": "song",
+      "link": "https://en.wikisource.org/wiki/The_Mikado/Act_II"
+    },
+    "context": "Sung in the finale, after the Mikado pronounces everything to be most satisfactory. The lovers, Nanki-Poo and Yum-Yum, are remarking that they have things to be glad of, even if they will one day come to an end.",
+    "annotations": [
+      {
+        "word": "What though",
+        "explanation": "It means “so what if.” The line is saying: so what if the night comes too soon? We still have years and years of afternoon."
+      }
+    ],
+    "reflection": "It evinces a sort of hopeful acceptance that I strive for.",
+    "keptBy": "Zelse",
+    "approvedAt": "2026-12-23T02:44:53.009Z",
+    "submittedAt": "2026-12-22T23:54:56.773Z",
+    "font": "author",
+    "id": 74
   }
 ]
