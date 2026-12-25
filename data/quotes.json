@@ -2259,5 +2259,35 @@
     "submittedAt": "2026-12-22T23:54:56.773Z",
     "font": "author",
     "id": 74
+  },
+  {
+    "status": "live",
+    "text": "No matter where you go, there you are!",
+    "originalLanguage": null,
+    "categories": [
+      "perspective",
+      "growth"
+    ],
+    "author": {
+      "kind": "acquaintance",
+      "name": "Phillip",
+      "nativeName": null,
+      "country": "BS",
+      "origin": null
+    },
+    "source": {
+      "title": null,
+      "year": 2024,
+      "kind": "personal",
+      "link": null
+    },
+    "context": null,
+    "annotations": [],
+    "reflection": "It made me realize how much of ourselves we run from, and regardless of our vices or choices in life, we always seem to find ourselves staring back in the mirror at something unresolved.",
+    "keptBy": null,
+    "approvedAt": "2026-12-25T13:06:40.059Z",
+    "submittedAt": "2026-12-23T22:50:32.878Z",
+    "font": "sketch",
+    "id": 75
   }
 ]
