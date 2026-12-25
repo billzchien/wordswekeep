@@ -54,9 +54,10 @@ window.addEventListener('scroll', syncScrolled, { passive: true });
 syncScrolled();
 
 /* ---------- No word alone on the last line (Bill, 2026-10-18; as js/app.js → noOrphans) ----------
-   In every paragraph and list item the last two words are tied (a no-break space in the last text
+   In every paragraph, list item and heading (the FAQ's questions, the policy's titles: Bill,
+   2026-12-25, "…what I / sent?") the last two words are tied (a no-break space in the last text
    that has one), so "when you sent / it." never happens. Done once, before the words fade in. */
-document.querySelectorAll('.pv-col p, .pv-col li').forEach((el) => {
+document.querySelectorAll('.pv-col p, .pv-col li, .pv-col h1, .pv-col h2, .pv-col h3').forEach((el) => {
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
   for (let n; (n = walker.nextNode());) texts.push(n);
   for (let i = texts.length - 1; i >= 0; i--) {
